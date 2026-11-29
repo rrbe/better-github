@@ -11,7 +11,7 @@ export function onPageReady(handler: PageHandler): void {
 }
 
 function runHandlers(): void {
-  if (isIssueOrPRListPage() || isCommitsListPage()) watchReactReady(scheduleHandlers);
+  watchReactReady(scheduleHandlers);
   for (const handler of handlers) {
     try {
       handler();

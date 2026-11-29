@@ -1,7 +1,7 @@
 import { PR_DASHBOARD_SELECTOR } from "./pr-list-dom";
 
 const READY_TIMEOUT = 5000;
-const SSR_ROOT = `:is(${PR_DASHBOARD_SELECTOR}, react-app[app-name="issues-react"])[data-ssr="true"]`;
+const SSR_ROOT = `:is(${PR_DASHBOARD_SELECTOR}, react-app[app-name="issues-react"], react-partial[partial-name="global-nav-bar"])[data-ssr="true"]`;
 const watching = new WeakSet<Element>();
 const timedOut = new WeakSet<Element>();
 
