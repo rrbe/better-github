@@ -104,9 +104,9 @@ describe("getOrCreateInfoRow", () => {
     insertInfoRowItem(row, "labels", item("labels"));
 
     expect([...infoRow.children].map((el) => el.textContent)).toEqual([
+      "labels",
       "branch skeleton",
       "diff skeleton",
-      "labels",
       "conflict",
       "review",
     ]);
@@ -115,9 +115,9 @@ describe("getOrCreateInfoRow", () => {
     insertInfoRowItem(row, "branch", item("branch"));
 
     expect([...infoRow.children].map((el) => el.textContent)).toEqual([
+      "labels",
       "branch",
       "diff",
-      "labels",
       "conflict",
       "review",
     ]);

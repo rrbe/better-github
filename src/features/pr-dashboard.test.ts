@@ -55,9 +55,9 @@ describe.each(["prefixed", "current"] as const)("repository PR dashboard (%s DOM
     expect(info.previousElementSibling?.textContent).toBe("#7 · author opened yesterday");
     expect(document.querySelector(".inner__BgjhSm .better-github-info-row")).toBeNull();
     expect([...info.children].map((el) => (el as HTMLElement).dataset.bgInfoRowItem)).toEqual([
+      "labels",
       "branch",
       "diff",
-      "labels",
       "review",
     ]);
     expect(info.querySelector(".better-github-branch-badge")?.textContent).toBe("feature/7");

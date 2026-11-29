@@ -14,7 +14,7 @@ export const INFO_ROW_CLASS = "better-github-info-row";
 
 export type InfoRowItemKind = "branch" | "diff" | "labels" | "conflict" | "review";
 
-const INFO_ROW_ITEM_ORDER: InfoRowItemKind[] = ["branch", "diff", "labels", "conflict", "review"];
+const INFO_ROW_ITEM_ORDER: InfoRowItemKind[] = ["labels", "branch", "diff", "conflict", "review"];
 
 export function getOrCreateInfoRow(row: Element): HTMLElement | null {
   // Also guard async results started before the user changed density.
