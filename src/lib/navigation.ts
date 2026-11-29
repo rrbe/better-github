@@ -1,6 +1,6 @@
-import { isIssueOrPRListPage } from "./page-detect";
+import { isCommitsListPage, isIssueOrPRListPage } from "./page-detect";
 import { ISSUE_TITLE_SELECTOR, PR_DASHBOARD_SELECTOR, PR_TITLE_SELECTOR } from "./pr-list-dom";
-import { watchPRListReady } from "./pr-list-ready";
+import { watchReactReady } from "./react-ready";
 
 type PageHandler = () => void;
 
@@ -11,7 +11,7 @@ export function onPageReady(handler: PageHandler): void {
 }
 
 function runHandlers(): void {
-  if (isIssueOrPRListPage()) watchPRListReady(scheduleHandlers);
+  if (isIssueOrPRListPage() || isCommitsListPage()) watchReactReady(scheduleHandlers);
   for (const handler of handlers) {
     try {
       handler();
@@ -54,9 +54,12 @@ let rowFrame: number | null = null;
 
 function observeListRows(): void {
   if (rowObserver) return;
-  const selector = `[id^="issue_"]:not([id$="_link"]), ${PR_DASHBOARD_SELECTOR} ${PR_TITLE_SELECTOR}, ${ISSUE_TITLE_SELECTOR}`;
+  const issueOrPRSelector = `[id^="issue_"]:not([id$="_link"]), ${PR_DASHBOARD_SELECTOR} ${PR_TITLE_SELECTOR}, ${ISSUE_TITLE_SELECTOR}`;
   rowObserver = new MutationObserver((mutations) => {
-    if (!isIssueOrPRListPage() || rowFrame !== null) return;
+    if (rowFrame !== null) return;
+    const commits = isCommitsListPage();
+    if (!commits && !isIssueOrPRListPage()) return;
+    const selector = commits ? 'li[data-testid="commit-row-item"]' : issueOrPRSelector;
     // Inspect only added subtrees. Our badges contain no list title links, so
     // injecting them does not schedule another pass.
     const hasRows = mutations.some((mutation) =>
@@ -68,7 +71,7 @@ function observeListRows(): void {
     if (!hasRows) return;
     rowFrame = requestAnimationFrame(() => {
       rowFrame = null;
-      if (isIssueOrPRListPage()) runHandlers();
+      if (isIssueOrPRListPage() || isCommitsListPage()) runHandlers();
     });
   });
   rowObserver.observe(document.body, { childList: true, subtree: true });

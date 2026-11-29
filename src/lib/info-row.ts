@@ -1,5 +1,5 @@
 import { isCompactPRRow } from "./pr-list-dom";
-import { isPRListReady } from "./pr-list-ready";
+import { isReactReady } from "./react-ready";
 import { MAIN_CONTENT_INNER_SELECTOR } from "./list-view-dom";
 
 /**
@@ -18,7 +18,7 @@ const INFO_ROW_ITEM_ORDER: InfoRowItemKind[] = ["labels", "branch", "diff", "con
 
 export function getOrCreateInfoRow(row: Element): HTMLElement | null {
   // Also guard async results started before the user changed density.
-  if (isCompactPRRow(row) || !isPRListReady(row)) return null;
+  if (isCompactPRRow(row) || !isReactReady(row)) return null;
 
   const existing = row.querySelector<HTMLElement>(`.${INFO_ROW_CLASS}`);
   if (existing) return existing;

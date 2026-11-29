@@ -1,6 +1,6 @@
 import { getRepoInfo, isIssueOrPRListPage, isPRListPage, type RepoInfo } from "../lib/page-detect";
 import { collectPRRows, ISSUE_TITLE_SELECTOR } from "../lib/pr-list-dom";
-import { isPRListReady } from "../lib/pr-list-ready";
+import { isReactReady } from "../lib/react-ready";
 import { t } from "../lib/i18n";
 
 const COPY_CLASS = "better-github-number-copy";
@@ -31,7 +31,7 @@ export function injectNumberCopy(): void {
   const titleKey = isPR ? "prNumberCopyTitle" : "issueNumberCopyTitle";
 
   for (const [number, row] of rows) {
-    if (!isPRListReady(row) || row.querySelector(`.${COPY_CLASS}`)) continue;
+    if (!isReactReady(row) || row.querySelector(`.${COPY_CLASS}`)) continue;
     const numberSpan = [...row.querySelectorAll("span")].find(
       (span) =>
         (span.textContent === `#${number}` || span.textContent === `${info.owner}/${info.repo}#${number}`) &&
