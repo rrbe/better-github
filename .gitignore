@@ -5,3 +5,4 @@ coverage/
 .claude/
 .vscode/
 better-github.zip
+.worktrees
