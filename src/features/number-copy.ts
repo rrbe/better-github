@@ -1,5 +1,5 @@
 import { getRepoInfo, isIssueOrPRListPage, isPRListPage, type RepoInfo } from "../lib/page-detect";
-import { collectPRRows } from "../lib/pr-list-dom";
+import { collectPRRows, ISSUE_TITLE_SELECTOR } from "../lib/pr-list-dom";
 import { isPRListReady } from "../lib/pr-list-ready";
 import { t } from "../lib/i18n";
 
@@ -9,7 +9,7 @@ function collectIssueRows({ owner, repo }: RepoInfo): Map<number, Element> {
   const rows = new Map<number, Element>();
   const issuePath = `/${owner}/${repo}/issues/`.toLowerCase();
   for (const title of document.querySelectorAll<HTMLAnchorElement>(
-    'react-app[app-name="issues-react"] a[data-testid="issue-pr-title-link"], [id^="issue_"]:not([id$="_link"]) a[id$="_link"]',
+    `${ISSUE_TITLE_SELECTOR}, [id^="issue_"]:not([id$="_link"]) a[id$="_link"]`,
   )) {
     if (title.origin !== location.origin || !title.pathname.toLowerCase().startsWith(issuePath))
       continue;
@@ -34,7 +34,7 @@ export function injectNumberCopy(): void {
     if (!isPRListReady(row) || row.querySelector(`.${COPY_CLASS}`)) continue;
     const numberSpan = [...row.querySelectorAll("span")].find(
       (span) =>
-        span.textContent === `#${number}` &&
+        (span.textContent === `#${number}` || span.textContent === `${info.owner}/${info.repo}#${number}`) &&
         span.children.length === 0 &&
         !span.closest("a, button, h3"),
     );
@@ -43,8 +43,8 @@ export function injectNumberCopy(): void {
     while ((node = numberSpan || walker.nextNode())) {
       // Match metadata only, never a number mentioned in the title or a label.
       if (node.parentElement?.closest("a, button, h3")) continue;
-      const match = node.textContent?.match(new RegExp(`^\\s*(#${number})(?=\\s|$)`));
-      if (!match) continue;
+      const match = !numberSpan && node.textContent?.match(new RegExp(`^\\s*(#${number})(?=\\s|$)`));
+      if (!numberSpan && !match) continue;
 
       const button = document.createElement("button");
       button.type = "button";
@@ -75,7 +75,7 @@ export function injectNumberCopy(): void {
         // React renders # and the number as separate text nodes. Keep both intact.
         numberSpan.classList.add("better-github-number-host");
         numberSpan.append(button);
-      } else {
+      } else if (match) {
         const text = node as Text;
         const numberText = text.splitText(match[0].length - match[1].length);
         numberText.splitText(match[1].length);

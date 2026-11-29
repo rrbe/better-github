@@ -1,5 +1,5 @@
 import { isIssueOrPRListPage } from "./page-detect";
-import { PR_DASHBOARD_SELECTOR, PR_TITLE_SELECTOR } from "./pr-list-dom";
+import { ISSUE_TITLE_SELECTOR, PR_DASHBOARD_SELECTOR, PR_TITLE_SELECTOR } from "./pr-list-dom";
 import { watchPRListReady } from "./pr-list-ready";
 
 type PageHandler = () => void;
@@ -54,7 +54,7 @@ let rowFrame: number | null = null;
 
 function observeListRows(): void {
   if (rowObserver) return;
-  const selector = `[id^="issue_"]:not([id$="_link"]), ${PR_DASHBOARD_SELECTOR} ${PR_TITLE_SELECTOR}, react-app[app-name="issues-react"] a[data-testid="issue-pr-title-link"]`;
+  const selector = `[id^="issue_"]:not([id$="_link"]), ${PR_DASHBOARD_SELECTOR} ${PR_TITLE_SELECTOR}, ${ISSUE_TITLE_SELECTOR}`;
   rowObserver = new MutationObserver((mutations) => {
     if (!isIssueOrPRListPage() || rowFrame !== null) return;
     // Inspect only added subtrees. Our badges contain no list title links, so
