@@ -6,3 +6,4 @@ coverage/
 .vscode/
 better-github.zip
 .worktrees
+test-results/

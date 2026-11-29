@@ -1,0 +1,130 @@
+import { test, expect, stubCommitStats } from "./extension.mjs";
+
+const repo = "/rrbe/better-github";
+const nav =
+  '<nav aria-label="Repository"><ul><li><a href="/rrbe/better-github/actions"><span>Actions</span></a></li></ul></nav>';
+const releases = ".better-github-releases-tab a";
+const fold = ".better-github-collapse-expand";
+const badge = ".better-github-commit-diff-stats";
+const promptly = { timeout: 900 }; // A two-second poll must not make a regression pass.
+
+async function openFixture(page, path, html) {
+  await page.context().setOffline(true);
+  const url = `https://github.com${repo}/${path}`;
+  await page.route(url, (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: `<!doctype html><html lang="en"><body>${html}</body></html>`,
+    }),
+  );
+  await page.goto(url);
+}
+
+async function hydrate(root, html) {
+  await root.evaluate((element, markup) => {
+    element.innerHTML = markup;
+    element.classList.add("loaded");
+  }, html);
+}
+
+test("copies a repository-qualified issue number after GitHub replaces the list", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], {
+    origin: "https://github.com",
+  });
+  const row = `<ul><li><h3><a data-testid="issue-listitem-title-link" href="${repo}/issues/7">Issue title</a></h3>
+    <span>rrbe/better-github#7</span></li></ul>`;
+  await openFixture(
+    page,
+    "issues?q=is%3Aissue+sort%3Aupdated-desc",
+    `${nav}<react-app app-name="repo" data-ssr="true">${row}</react-app>`,
+  );
+  await expect(page.locator(releases)).toBeVisible();
+  await hydrate(page.locator("react-app"), row);
+  const copy = page.getByRole("button", { name: /copy issue number.*7/i });
+  await expect(copy).toBeVisible(promptly);
+  await copy.click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("7");
+  await expect(page.getByText("rrbe/better-github#7", { exact: true })).toBeVisible();
+});
+
+test("folds and expands the files of a tag comparison", async ({ page }) => {
+  const file =
+    '<div class="file-header"><button class="js-details-target" aria-expanded="true" onclick="this.setAttribute(\'aria-expanded\', this.getAttribute(\'aria-expanded\') !== \'true\')">Toggle diff contents</button></div>';
+  await openFixture(
+    page,
+    "compare/v1...v2",
+    `<div id="diff"><div id="toc"><div><form action="/users/diffview"><button>Split</button></form></div><div class="toc-diff-stats">Showing 2 changed files</div></div><div id="files">${file.repeat(2)}</div></div>`,
+  );
+  const files = page.getByRole("button", { name: "Toggle diff contents", expanded: false });
+  await page.locator(fold).click({ timeout: 3000 });
+  await expect(files).toHaveCount(2);
+  await page.locator(fold).click();
+  await expect(
+    page.getByRole("button", { name: "Toggle diff contents", expanded: true }),
+  ).toHaveCount(2);
+});
+
+test("keeps the Releases tab on the hydrated repository header", async ({ page }) => {
+  await openFixture(
+    page,
+    "",
+    `<react-partial partial-name="global-nav-bar" data-ssr="true">${nav}</react-partial>
+    <div class="react-directory-commit-age"><relative-time datetime="2026-01-01"></relative-time></div>`,
+  );
+  await expect(page.locator("relative-time")).toHaveAttribute("data-better-github-heat", /\d/);
+  await expect(page.locator(releases)).toHaveCount(0);
+  await hydrate(page.locator("react-partial"), nav);
+  await expect(page.locator(releases)).toHaveAttribute("href", `${repo}/releases`, promptly);
+  await expect(page.locator(releases)).toBeVisible();
+});
+
+test("places the commit fold control on the hydrated toolbar", async ({ page }) => {
+  const toolbar =
+    '<div id="diff-content-parent"><div class="position-sticky"><div></div><div></div></div></div>';
+  await openFixture(
+    page,
+    "commit/abc123",
+    `${nav}<react-app app-name="repo" data-ssr="true">${toolbar}</react-app>`,
+  );
+  await expect(page.locator(releases)).toBeVisible();
+  await expect(page.locator(fold)).toHaveCount(0);
+  await hydrate(page.locator("react-app"), toolbar);
+  await expect(page.locator(fold)).toBeVisible(promptly);
+});
+
+test("shows diff stats after hydration and after in-page commit pagination", async ({
+  page,
+  context,
+}) => {
+  await stubCommitStats(context);
+  const row = (sha) =>
+    `<ul><li data-testid="commit-row-item"><h4><a href="${repo}/commit/${sha}">${sha[0]}</a></h4></li></ul>`;
+  const first = row("a".repeat(40));
+  await openFixture(
+    page,
+    "commits/main",
+    `${nav}<react-app app-name="repo" data-ssr="true">${first}</react-app>`,
+  );
+  await expect(page.locator(releases)).toBeVisible();
+  await expect(page.locator(`${badge}, .bg-skeleton-pill--commit-diff`)).toHaveCount(0);
+  await hydrate(page.locator("react-app"), first);
+  await expect(page.locator(badge)).toHaveText("+12−32 files", promptly);
+  await page.evaluate(
+    (html) => {
+      history.pushState(null, "", "?after=page1");
+      document.querySelector("ul:has([data-testid='commit-row-item'])").outerHTML = html;
+    },
+    row("b".repeat(40)),
+  );
+  const nextRow = page
+    .locator("li")
+    .filter({ has: page.getByRole("link", { name: "b", exact: true }) });
+  await expect(nextRow.locator(badge)).toHaveText("+12−32 files", promptly);
+  await expect(nextRow.getByRole("link", { name: "v2" })).toHaveAttribute(
+    "href",
+    `${repo}/releases/tag/v2`,
+  );
+});
