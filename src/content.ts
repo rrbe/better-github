@@ -32,6 +32,7 @@ import { injectContributorCard, cleanupContributorCard } from "./features/contri
 import { reserveInfoRowSkeletons } from "./lib/info-row-skeleton";
 import { applyPageMarker, syncListLayout } from "./lib/page-marker";
 import { injectTrendingLink } from "./features/trending-link";
+import { observeFeedPagination } from "./features/feed-auto-load";
 
 const FEATURE_KEYS = [
   "feature-pr-branch-names",
@@ -215,6 +216,7 @@ onPageReady(async () => {
   // Always-on features
   injectFileAgeColor();
   injectNumberCopy();
+  observeFeedPagination();
 
   // Reserve row height with skeleton placeholders before any async fetch starts
   // — avoids layout-shift "flash" when real badges arrive.

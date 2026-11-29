@@ -27,6 +27,34 @@ async function hydrate(root, html) {
   }, html);
 }
 
+test("loads successive Feed pages as their pagination buttons approach the viewport", async ({
+  page,
+}) => {
+  await page.route("https://github.com/feed", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: `<div id="conduit-feed-frame"><form class="js-ajax-pagination">
+        <div style="height: 200vh"></div><button class="ajax-pagination-btn">More</button>
+      </form></div>
+      <script>
+        document.querySelector("form").onsubmit = (event) => {
+          event.preventDefault();
+          const row = document.createElement("article");
+          row.style.height = "200vh";
+          event.submitter.replaceWith(row, event.submitter.cloneNode(true));
+        };
+      </script>`,
+    }),
+  );
+  await page.goto("https://github.com/feed");
+  const more = page.getByRole("button", { name: "More" });
+  for (const count of [1, 2]) {
+    await expect(page.locator("article")).toHaveCount(count - 1);
+    await more.scrollIntoViewIfNeeded();
+    await expect(page.locator("article")).toHaveCount(count);
+  }
+});
+
 test("copies a repository-qualified issue number after GitHub replaces the list", async ({
   page,
   context,
