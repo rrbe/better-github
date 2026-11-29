@@ -1,4 +1,5 @@
-import { isDiffPage, isPRFilesChangedPage } from "../lib/page-detect";
+import { isComparePage, isDiffPage, isPRFilesChangedPage } from "../lib/page-detect";
+import { isReactReady } from "../lib/react-ready";
 import { t } from "../lib/i18n";
 
 const TREE_BTN_CLASS = "better-github-toggle-tree";
@@ -217,6 +218,11 @@ function findDiffInjectionPoint(): {
   const reviewTools = diffBar?.querySelector(".pr-review-tools");
   if (diffBar && reviewTools) return { container: diffBar, reference: reviewTools };
 
+  if (isComparePage()) {
+    const controls = document.querySelector('#diff #toc form[action="/users/diffview"]');
+    if (controls?.parentElement) return { container: controls.parentElement, reference: controls };
+  }
+
   // Commit/compare pages fallback
   const diffContentParent = document.getElementById("diff-content-parent");
   if (diffContentParent) {
@@ -276,7 +282,7 @@ function injectDiffToggle(): void {
   if (document.querySelector(`.${DIFF_BTN_CLASS}`)) return;
 
   const injection = findDiffInjectionPoint();
-  if (!injection) return;
+  if (!injection || !isReactReady(injection.container)) return;
 
   // New button means a fresh page — drop stale intent from the previous view.
   resetDiffState();
