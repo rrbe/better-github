@@ -41,6 +41,8 @@
   "featTrendingLinkDesc": {
     "message": "在首頁側欄的 Feed 下方加入 Trending 快捷入口。"
   },
+  "featFeedAutoLoadName": { "message": "Feed 自動載入" },
+  "featFeedAutoLoadDesc": { "message": "在 Feed 頁面捲動到接近底部時，自動載入更多動態。" },
   "featDefaultSortName": { "message": "預設依更新時間排序" },
   "featDefaultSortDesc": {
     "message": "PR 和 Issue 清單依最近更新排序，而非建立時間。"

@@ -24,6 +24,8 @@ Better GitHub 是一个增强 GitHub 使用体验的 Chrome 插件，灵感源�
 
 ### 首页
 
+- **Feed 自动加载** — 默认开启。在 `/feed` 页面滚动到接近底部时会自动加载更多动态。想手动加载时，可在**选项 → 首页**中关闭。
+
 - ~~**Better Top Repositories** — 自动展开侧边栏 "Top repositories" 列表，并支持将常用仓库置顶。适用于 Dashboard、Feed 页面和导航抽屉。~~ 在 GitHub 新版首页，点击侧边栏的 **Edit repositories** 即可选择要置顶的仓库。[GitHub 更新公告](https://github.blog/changelog/2026-11-20-pin-your-favorite-repositories-to-your-dashboard/)
 
    <details>
@@ -166,4 +168,4 @@ Better GitHub 是一个增强 GitHub 使用体验的 Chrome 插件，灵感源�
 右键扩展图标 → **选项**：
 
 - **GitHub Token** — 用于访问私有仓库和获取 review 状态。需要 **classic** 类型的 token，勾选 `repo` 权限。[点此创建](https://github.com/settings/tokens)。
-- **功能开关** — 独立控制每个功能的启用/禁用，修改后即时生效。
+- **功能开关** — 可单独开启或关闭选项页列出的功能，修改后即时生效。

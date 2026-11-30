@@ -32,6 +32,7 @@ import { injectContributorCard, cleanupContributorCard } from "./features/contri
 import { reserveInfoRowSkeletons } from "./lib/info-row-skeleton";
 import { applyPageMarker, syncListLayout } from "./lib/page-marker";
 import { injectTrendingLink } from "./features/trending-link";
+import { cleanupFeedPagination, observeFeedPagination } from "./features/feed-auto-load";
 
 const FEATURE_KEYS = [
   "feature-pr-branch-names",
@@ -47,6 +48,7 @@ const FEATURE_KEYS = [
   "feature-commit-tags",
   "feature-commit-diff-stats",
   "feature-trending-link",
+  "feature-feed-auto-load",
   "feature-watch-fork-star-popup",
   "feature-pr-collapse-expand",
   "feature-contributor-card",
@@ -68,6 +70,7 @@ const FEATURE_CLASSES: Record<FeatureKey, string[]> = {
   "feature-default-sort": [],
   "feature-commit-tags": ["better-github-commit-tag"],
   "feature-commit-diff-stats": ["better-github-commit-diff-stats", "bg-skeleton-pill--commit-diff"],
+  "feature-feed-auto-load": [],
   "feature-trending-link": ["better-github-trending-nav"],
   "feature-watch-fork-star-popup": ["bg-wfs-popup"],
   "feature-pr-collapse-expand": ["better-github-toggle-tree", "better-github-collapse-expand"],
@@ -84,6 +87,7 @@ const FEATURE_CLEANUPS: Partial<Record<FeatureKey, () => void>> = {
   "feature-watch-fork-star-popup": cleanupWatchForkStarPopup,
   "feature-release-downloads-count": cleanupReleaseAssetDownloads,
   "feature-contributor-card": cleanupContributorCard,
+  "feature-feed-auto-load": cleanupFeedPagination,
 };
 
 function isExtensionValid(): boolean {
@@ -164,6 +168,9 @@ function injectFeature(key: FeatureKey): void {
       break;
     case "feature-trending-link":
       injectTrendingLink();
+      break;
+    case "feature-feed-auto-load":
+      observeFeedPagination();
       break;
     case "feature-watch-fork-star-popup":
       injectWatchForkStarPopup();

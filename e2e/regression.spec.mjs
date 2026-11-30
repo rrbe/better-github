@@ -27,6 +27,51 @@ async function hydrate(root, html) {
   }, html);
 }
 
+test("loads successive Feed pages and applies the auto-load toggle immediately", async ({
+  page,
+  context,
+}) => {
+  await page.route("https://github.com/feed", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: `<div id="conduit-feed-frame"><form class="js-ajax-pagination">
+        <div style="height: 200vh"></div><button class="ajax-pagination-btn">More</button>
+      </form></div>
+      <script>
+        document.querySelector("form").onsubmit = (event) => {
+          event.preventDefault();
+          const row = document.createElement("article");
+          row.style.height = "200vh";
+          event.submitter.replaceWith(row, event.submitter.cloneNode(true));
+        };
+      </script>`,
+    }),
+  );
+  await page.goto("https://github.com/feed");
+  const more = page.getByRole("button", { name: "More" });
+  for (const count of [1, 2]) {
+    await expect(page.locator("article")).toHaveCount(count - 1);
+    await more.scrollIntoViewIfNeeded();
+    await expect(page.locator("article")).toHaveCount(count);
+  }
+
+  const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
+  const options = await context.newPage();
+  await options.goto(new URL("options.html", worker.url()).href);
+  await options.locator("summary", { hasText: "Home" }).click();
+  const toggle = options.locator("label", { has: options.locator("#feature-feed-auto-load") });
+  await toggle.click();
+  await expect(toggle.locator("input")).not.toBeChecked();
+
+  await more.scrollIntoViewIfNeeded();
+  await more.click();
+  await expect(page.locator("article")).toHaveCount(3);
+  await more.scrollIntoViewIfNeeded();
+  await expect(more).toBeInViewport();
+  await toggle.click();
+  await expect(page.locator("article")).toHaveCount(4);
+});
+
 test("copies a repository-qualified issue number after GitHub replaces the list", async ({
   page,
   context,

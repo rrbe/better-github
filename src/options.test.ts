@@ -14,6 +14,7 @@ const FEATURE_KEYS = [
   "feature-commit-tags",
   "feature-commit-diff-stats",
   "feature-trending-link",
+  "feature-feed-auto-load",
   "feature-watch-fork-star-popup",
   "feature-pr-collapse-expand",
   "feature-contributor-card",
