@@ -1,6 +1,12 @@
 let currentButton: HTMLButtonElement | null = null;
 let observer: IntersectionObserver | null = null;
 
+export function cleanupFeedPagination(): void {
+  observer?.disconnect();
+  observer = null;
+  currentButton = null;
+}
+
 export function observeFeedPagination(): void {
   const button =
     location.pathname === "/feed"
@@ -10,8 +16,7 @@ export function observeFeedPagination(): void {
       : null;
   if (button === currentButton) return;
 
-  observer?.disconnect();
-  observer = null;
+  cleanupFeedPagination();
   currentButton = button;
   if (!button) return;
 
@@ -20,7 +25,7 @@ export function observeFeedPagination(): void {
       if (
         !entry.isIntersecting ||
         !button.isConnected ||
-        currentButton !== button ||
+        observer !== paginationObserver ||
         location.pathname !== "/feed"
       ) {
         return;

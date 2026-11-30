@@ -27,8 +27,9 @@ async function hydrate(root, html) {
   }, html);
 }
 
-test("loads successive Feed pages as their pagination buttons approach the viewport", async ({
+test("loads successive Feed pages and applies the auto-load toggle immediately", async ({
   page,
+  context,
 }) => {
   await page.route("https://github.com/feed", (route) =>
     route.fulfill({
@@ -53,6 +54,22 @@ test("loads successive Feed pages as their pagination buttons approach the viewp
     await more.scrollIntoViewIfNeeded();
     await expect(page.locator("article")).toHaveCount(count);
   }
+
+  const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
+  const options = await context.newPage();
+  await options.goto(new URL("options.html", worker.url()).href);
+  await options.locator("summary", { hasText: "Home" }).click();
+  const toggle = options.locator("label", { has: options.locator("#feature-feed-auto-load") });
+  await toggle.click();
+  await expect(toggle.locator("input")).not.toBeChecked();
+
+  await more.scrollIntoViewIfNeeded();
+  await more.click();
+  await expect(page.locator("article")).toHaveCount(3);
+  await more.scrollIntoViewIfNeeded();
+  await expect(more).toBeInViewport();
+  await toggle.click();
+  await expect(page.locator("article")).toHaveCount(4);
 });
 
 test("copies a repository-qualified issue number after GitHub replaces the list", async ({

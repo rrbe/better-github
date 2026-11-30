@@ -41,6 +41,8 @@
   "featTrendingLinkDesc": {
     "message": "Add a Trending shortcut below Feed in the home sidebar."
   },
+  "featFeedAutoLoadName": { "message": "Feed Auto-Load" },
+  "featFeedAutoLoadDesc": { "message": "Load more posts as you scroll near the bottom of the Feed." },
   "featDefaultSortName": { "message": "Default Sort by Updated" },
   "featDefaultSortDesc": {
     "message": "Sort PR and issue lists by recently updated instead of creation time."
