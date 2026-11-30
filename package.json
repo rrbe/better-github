@@ -1,6 +1,6 @@
 {
   "name": "better-github",
-  "version": "1.18.4",
+  "version": "1.22.0",
   "private": true,
   "scripts": {
     "build": "node build.mjs",
@@ -9,16 +9,20 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "pnpm build && playwright test regression.spec.mjs",
+    "test:e2e:live": "pnpm build && playwright test github.spec.mjs"
   },
   "devDependencies": {
-    "@types/chrome": "^0.2.5",
-    "@vitest/coverage-v8": "4.1.10",
-    "esbuild": "^0.28.1",
-    "happy-dom": "^20.11.1",
-    "oxfmt": "^0.62.0",
-    "oxlint": "^1.77.0",
+    "@playwright/test": "1.65.1",
+    "@types/chrome": "^0.3.6",
+    "@vitest/coverage-v8": "5.0.5",
+    "esbuild": "^0.28.2",
+    "happy-dom": "^21.0.4",
+    "oxfmt": "^0.74.0",
+    "oxlint": "^1.89.0",
     "typescript": "^7.0.2",
-    "vitest": "^4.1.10"
+    "vite": "8.3.5",
+    "vitest": "^5.0.5"
   }
 }

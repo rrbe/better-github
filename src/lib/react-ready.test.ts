@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { repoDashboard, dashboardRow } from "../test-utils/pr-dashboard";
 import { setUrl } from "../test-utils/url";
-import { isPRListReady, watchPRListReady } from "./pr-list-ready";
+import { isReactReady, watchReactReady } from "./react-ready";
 import { insertInfoRowItem } from "./info-row";
 
 describe("PR list hydration", () => {
@@ -20,8 +20,8 @@ describe("PR list hydration", () => {
   it("keeps SSR rows untouched and inserts only after React commits", async () => {
     const app = document.querySelector("react-app")!;
     const onReady = vi.fn();
-    watchPRListReady(onReady);
-    watchPRListReady(onReady);
+    watchReactReady(onReady);
+    watchReactReady(onReady);
     expect(
       insertInfoRowItem(document.querySelector("li")!, "branch", document.createElement("span")),
     ).toBe(false);
@@ -40,18 +40,18 @@ describe("PR list hydration", () => {
   it("allows independent badges after five seconds if React never signals ready", async () => {
     const onReady = vi.fn();
     const row = document.querySelector("li")!;
-    watchPRListReady(onReady);
+    watchReactReady(onReady);
     await vi.advanceTimersByTimeAsync(4999);
-    expect(isPRListReady(row)).toBe(false);
+    expect(isReactReady(row)).toBe(false);
     await vi.advanceTimersByTimeAsync(1);
-    expect(isPRListReady(row)).toBe(true);
+    expect(isReactReady(row)).toBe(true);
     expect(onReady).toHaveBeenCalledTimes(1);
     expect(insertInfoRowItem(row, "labels", document.createElement("span"))).toBe(true);
   });
 
   it("does not trigger an injection after leaving the app", async () => {
     const onReady = vi.fn();
-    watchPRListReady(onReady);
+    watchReactReady(onReady);
     document.body.innerHTML = "";
     await vi.advanceTimersByTimeAsync(5000);
     expect(onReady).not.toHaveBeenCalled();
@@ -64,11 +64,11 @@ describe("PR list hydration", () => {
     const onReady = vi.fn();
     const row = document.querySelector("li")!;
 
-    watchPRListReady(onReady);
-    expect(isPRListReady(row)).toBe(false);
+    watchReactReady(onReady);
+    expect(isReactReady(row)).toBe(false);
     app.classList.add("loaded");
     await vi.advanceTimersByTimeAsync(0);
-    expect(isPRListReady(row)).toBe(true);
+    expect(isReactReady(row)).toBe(true);
     expect(onReady).toHaveBeenCalledTimes(1);
   });
 });

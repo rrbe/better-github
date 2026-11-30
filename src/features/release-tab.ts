@@ -1,4 +1,5 @@
 import { isRepoPage, getRepoInfo, isReleasesPage } from "../lib/page-detect";
+import { isReactReady } from "../lib/react-ready";
 import { t } from "../lib/i18n";
 import { fetchReleaseCount } from "../lib/github-api";
 import { createNavCounter } from "../lib/nav-counter";
@@ -26,7 +27,7 @@ export function injectReleasesTab(): void {
     document.querySelector<HTMLElement>(".UnderlineNav-body") ||
     document.querySelector<HTMLElement>("nav[aria-label='Repository'] ul");
 
-  if (!nav) return;
+  if (!nav || !isReactReady(nav)) return;
 
   const nativeCounterTemplate = nav
     .querySelector<HTMLElement>('[data-component="counter"]')

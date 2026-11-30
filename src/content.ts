@@ -8,6 +8,10 @@ import {
 } from "./features/pr-conflict-indicator";
 import { injectPRReviewStatus } from "./features/pr-review-status";
 import { injectPRDiffStats } from "./features/pr-diff-stats";
+import {
+  injectPRFileTreeDiffStats,
+  cleanupPRFileTreeDiffStats,
+} from "./features/pr-file-tree-diff-stats";
 import { injectReleasesTab } from "./features/release-tab";
 import {
   cleanupActionsInProgressCount,
@@ -23,7 +27,6 @@ import { injectPRApproveNow } from "./features/pr-approve-now";
 import { applyDefaultSort } from "./features/default-sort";
 import { injectCommitTags } from "./features/commit-tags";
 import { injectCommitDiffStats } from "./features/commit-diff-stats";
-import { injectBetterTopRepos } from "./features/better-top-repos";
 import {
   cleanupWatchForkStarPopup,
   injectWatchForkStarPopup,
@@ -31,13 +34,16 @@ import {
 import { injectPRCollapseExpand } from "./features/pr-collapse-expand";
 import { injectContributorCard, cleanupContributorCard } from "./features/contributor-card";
 import { reserveInfoRowSkeletons } from "./lib/info-row-skeleton";
-import { applyPageMarker } from "./lib/page-marker";
+import { applyPageMarker, syncListLayout } from "./lib/page-marker";
+import { injectTrendingLink } from "./features/trending-link";
+import { cleanupFeedPagination, observeFeedPagination } from "./features/feed-auto-load";
 
 const FEATURE_KEYS = [
   "feature-pr-branch-names",
   "feature-pr-conflict-indicator",
   "feature-pr-review-status",
   "feature-pr-diff-stats",
+  "feature-pr-file-tree-diff-stats",
   "feature-release-tab",
   "feature-actions-in-progress-count",
   "feature-release-downloads-count",
@@ -46,7 +52,8 @@ const FEATURE_KEYS = [
   "feature-default-sort",
   "feature-commit-tags",
   "feature-commit-diff-stats",
-  "feature-better-top-repos",
+  "feature-trending-link",
+  "feature-feed-auto-load",
   "feature-watch-fork-star-popup",
   "feature-pr-collapse-expand",
   "feature-contributor-card",
@@ -56,6 +63,7 @@ type FeatureKey = (typeof FEATURE_KEYS)[number];
 
 // CSS classes used by each feature's injected elements
 const FEATURE_CLASSES: Record<FeatureKey, string[]> = {
+  "feature-pr-file-tree-diff-stats": ["better-github-file-tree-diff-stats"],
   "feature-pr-branch-names": ["better-github-branch-badge", "bg-skeleton-pill--branch"],
   "feature-pr-conflict-indicator": ["better-github-conflict-indicator"],
   "feature-pr-review-status": ["better-github-review-status"],
@@ -68,7 +76,8 @@ const FEATURE_CLASSES: Record<FeatureKey, string[]> = {
   "feature-default-sort": [],
   "feature-commit-tags": ["better-github-commit-tag"],
   "feature-commit-diff-stats": ["better-github-commit-diff-stats", "bg-skeleton-pill--commit-diff"],
-  "feature-better-top-repos": [],
+  "feature-feed-auto-load": [],
+  "feature-trending-link": ["better-github-trending-nav"],
   "feature-watch-fork-star-popup": ["bg-wfs-popup"],
   "feature-pr-collapse-expand": ["better-github-toggle-tree", "better-github-collapse-expand"],
   "feature-contributor-card": ["better-github-contributor-card"],
@@ -78,12 +87,14 @@ const FEATURE_CLASSES: Record<FeatureKey, string[]> = {
 // DOM run a cleanup hook on disable, before removeFeatureElements() strips their
 // elements by class.
 const FEATURE_CLEANUPS: Partial<Record<FeatureKey, () => void>> = {
+  "feature-pr-file-tree-diff-stats": cleanupPRFileTreeDiffStats,
   "feature-pr-conflict-indicator": cleanupPRConflictIndicator,
   "feature-pr-label-position": cleanupPRLabelPosition,
   "feature-watch-fork-star-popup": cleanupWatchForkStarPopup,
   "feature-release-downloads-count": cleanupReleaseAssetDownloads,
   "feature-contributor-card": cleanupContributorCard,
   "feature-actions-in-progress-count": cleanupActionsInProgressCount,
+  "feature-feed-auto-load": cleanupFeedPagination,
 };
 
 function isExtensionValid(): boolean {
@@ -107,6 +118,7 @@ function getFeatureFlags(): Promise<Record<FeatureKey, boolean>> {
       for (const key of FEATURE_KEYS) {
         flags[key] = result[key] !== false;
       }
+      syncListLayout(flags);
       resolve(flags);
     });
   });
@@ -114,12 +126,20 @@ function getFeatureFlags(): Promise<Record<FeatureKey, boolean>> {
 
 export function removeFeatureElements(key: FeatureKey): void {
   for (const cls of FEATURE_CLASSES[key]) {
-    document.querySelectorAll(`.${cls}`).forEach((el) => el.remove());
+    document.querySelectorAll(`.${cls}`).forEach((el) => {
+      const item = el.closest("[data-bg-info-row-item]") ?? el;
+      const row = item.parentElement;
+      item.remove();
+      if (row?.classList.contains("better-github-info-row") && !row.childElementCount) row.remove();
+    });
   }
 }
 
 function injectFeature(key: FeatureKey): void {
   switch (key) {
+    case "feature-pr-file-tree-diff-stats":
+      injectPRFileTreeDiffStats();
+      break;
     case "feature-pr-branch-names":
       injectPRBranchNames();
       break;
@@ -156,8 +176,11 @@ function injectFeature(key: FeatureKey): void {
     case "feature-commit-diff-stats":
       injectCommitDiffStats();
       break;
-    case "feature-better-top-repos":
-      injectBetterTopRepos();
+    case "feature-trending-link":
+      injectTrendingLink();
+      break;
+    case "feature-feed-auto-load":
+      observeFeedPagination();
       break;
     case "feature-watch-fork-star-popup":
       injectWatchForkStarPopup();
@@ -184,17 +207,17 @@ if (isExtensionValid()) {
     if (LOCALE_KEY in changes) {
       setLocale((changes[LOCALE_KEY].newValue as LocalePref) ?? "en");
     }
-    for (const key of FEATURE_KEYS) {
-      if (!(key in changes)) continue;
-      const enabled = changes[key].newValue !== false;
-      flags[key] = enabled;
-      if (enabled) {
+    const changedKeys = FEATURE_KEYS.filter((key) => key in changes);
+    for (const key of changedKeys) {
+      flags[key] = changes[key].newValue !== false;
+      if (flags[key]) {
         injectFeature(key);
       } else {
         FEATURE_CLEANUPS[key]?.();
         removeFeatureElements(key);
       }
     }
+    if (changedKeys.length) syncListLayout(flags);
   });
 }
 

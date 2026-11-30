@@ -24,10 +24,12 @@ Better GitHub is a Chrome extension that enhances the GitHub experience. Inspire
 
 ### Home
 
-- **Better Top Repositories** — Auto-expand the "Top repositories" sidebar list and pin your favorite repos to the top. Works on the dashboard, feed page, and navigation drawer.
+- **Feed Auto-Load** — On by default. Scroll near the bottom of `/feed` to load more posts. Turn it off under **Options → Home** to load more posts manually.
+
+- ~~**Better Top Repositories** — Auto-expand the "Top repositories" sidebar list and pin your favorite repos to the top. Works on the dashboard, feed page, and navigation drawer.~~ On GitHub’s new dashboard, use **Edit repositories** in the sidebar to choose your favorites. [GitHub changelog](https://github.blog/changelog/2026-11-20-pin-your-favorite-repositories-to-your-dashboard/)
 
    <details>
-      <summary>Screenshot</summary>
+      <summary>Former extension UI</summary>
       <img src="docs/screenshots/better-top-repositories.png" alt="Better Top Repositories" width="300" />
    </details>
 
@@ -89,7 +91,7 @@ Better GitHub is a Chrome extension that enhances the GitHub experience. Inspire
 
 ### Profile
 
-- **Contributor Card** — Hover a username to append a panel of objective facts to GitHub's native hovercard: account age, relation to the current repo (first-time vs. returning contributor), historical PR merge rate, and last-year activity. Helps you size up an unfamiliar contributor at a glance — for instance, spotting mass-generated low-effort PRs. Facts only: no scoring, no labels. The activity row requires a token.
+- **Contributor Card** — Hover a username to append account age, follower/following counts, relation to the current repo (first-time vs. returning contributor), PR history, and last-year activity to GitHub's native hovercard. Following 20,000 or more users shows a possible mass-following hint based only on that count. The activity row requires a token.
 
    <details>
       <summary>Screenshot</summary>
@@ -166,4 +168,4 @@ A few small features have little impact on the page experience. To avoid adding 
 Right-click the extension icon → **Options**:
 
 - **GitHub Token** — A **classic** personal access token for private repos and review status. Needs `repo` scope. [Create one here](https://github.com/settings/tokens).
-- **Feature Toggles** — Enable or disable each feature individually. Changes take effect immediately.
+- **Feature Toggles** — Turn features listed on the options page on or off individually. Changes take effect immediately.

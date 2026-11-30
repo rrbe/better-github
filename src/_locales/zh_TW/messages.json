@@ -37,10 +37,12 @@
   "groupRepository": { "message": "儲存庫" },
   "groupProfile": { "message": "使用者" },
 
-  "featBetterTopReposName": { "message": "增強的熱門儲存庫" },
-  "featBetterTopReposDesc": {
-    "message": "自動展開「熱門儲存庫」清單，並將你喜愛的儲存庫置頂。"
+  "featTrendingLinkName": { "message": "Trending 入口" },
+  "featTrendingLinkDesc": {
+    "message": "在首頁側欄的 Feed 下方加入 Trending 快捷入口。"
   },
+  "featFeedAutoLoadName": { "message": "Feed 自動載入" },
+  "featFeedAutoLoadDesc": { "message": "在 Feed 頁面捲動到接近底部時，自動載入更多動態。" },
   "featDefaultSortName": { "message": "預設依更新時間排序" },
   "featDefaultSortDesc": {
     "message": "PR 和 Issue 清單依最近更新排序，而非建立時間。"
@@ -69,9 +71,25 @@
   },
   "featContributorCardName": { "message": "貢獻者背景卡" },
   "featContributorCardDesc": {
-    "message": "在 hover 使用者名稱彈出的卡片裡追加客觀事實（帳號年齡、與本儲存庫關係、歷史 merge 率、活躍度），幫你判斷帳號。只擺事實、不打分。活躍度需要權杖。"
+    "message": "在使用者名稱懸停卡片中展示帳號年齡、關注關係、本儲存庫關係、歷史 PR 和活躍度。關注數量過高時提示疑似批量關注。活躍度需要權杖。"
   },
   "ccAge": { "message": "帳號年齡" },
+  "ccFollow": { "message": "關注" },
+  "ccMassFollowingHelp": {
+    "message": "疑似批量關注，可能透過回關累積粉絲。僅根據關注數量達到 20,000 的情況提示。"
+  },
+  "ccFollowersCount": {
+    "message": "$count$ 粉絲",
+    "placeholders": { "count": { "content": "$1", "example": "91" } }
+  },
+  "ccFollowingCount": {
+    "message": "關注 $count$ 人",
+    "placeholders": { "count": { "content": "$1", "example": "7" } }
+  },
+  "ccFollowRatioHelp": {
+    "message": "關注數 ÷ 粉絲數：$ratio$，不代表回關率。— 表示該帳號沒有粉絲。",
+    "placeholders": { "ratio": { "content": "$1", "example": "0.08×" } }
+  },
   "ccRepo": { "message": "本儲存庫" },
   "ccHistory": { "message": "歷史 PR" },
   "ccActivity": { "message": "活躍度" },
@@ -96,6 +114,10 @@
   "featPrApproveNowName": { "message": "PR 快速核准" },
   "featPrApproveNowDesc": {
     "message": "在 PR 詳情頁的 Reviewers 側邊欄新增「立即核准」快速入口。需要權杖。"
+  },
+  "featPrFileTreeDiffStatsName": { "message": "檔案樹增刪行數" },
+  "featPrFileTreeDiffStatsDesc": {
+    "message": "在 PR 檔案樹前三層目錄的右側顯示增刪行數，包含所有子目錄的變更。"
   },
   "featPrCollapseExpandName": { "message": "摺疊/展開所有檔案" },
   "featPrCollapseExpandDesc": {
@@ -176,9 +198,6 @@
   "prNumberCopyTitle": { "message": "點擊複製 PR 編號" },
   "issueNumberCopyTitle": { "message": "點擊複製 Issue 編號" },
 
-  "pinRepository": { "message": "置頂儲存庫" },
-  "unpinRepository": { "message": "取消置頂" },
-
   "watchers": { "message": "Watchers" },
   "forks": { "message": "Forks" },
   "stargazers": { "message": "Stargazers" },
@@ -232,6 +251,9 @@
   "diffFilesOther": {
     "message": "$count$ 個檔案",
     "placeholders": { "count": { "content": "$1", "example": "5" } }
+  },
+  "prDiffStatsLinkHint": {
+    "message": "點擊查看檔案變更"
   },
   "diffStatsTitle": {
     "message": "新增 $add$ 行，刪除 $del$ 行",
