@@ -31,6 +31,7 @@ const FEATURE_KEYS = [
   "feature-pr-diff-stats",
   "feature-pr-file-tree-diff-stats",
   "feature-release-tab",
+  "feature-actions-in-progress-count",
   "feature-release-downloads-count",
   "feature-pr-label-position",
   "feature-pr-approve-now",
