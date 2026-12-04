@@ -16,6 +16,7 @@ import type {
   ReleaseAssetDownload,
   ContributorInfo,
 } from "./lib/messages";
+import { parsePRFileDiffSummaries, type PRFileDiffSummary } from "./lib/pr-file-diff-summaries";
 
 const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 const CACHE_MISS = Symbol("cache-miss");
@@ -81,6 +82,28 @@ function restHeaders(
   const headers: Record<string, string> = { Accept: accept };
   if (token) headers["Authorization"] = `Bearer ${token}`;
   return headers;
+}
+
+async function fetchPRFileDiffSummaries(view: string): Promise<PRFileDiffSummary[]> {
+  const url = new URL(view, "https://github.com");
+  if (
+    url.origin !== "https://github.com" ||
+    !/^\/[^/]+\/[^/]+\/pull\/\d+\/(changes|files)(\/.*)?$/.test(url.pathname)
+  ) {
+    throw new Error("Invalid PR changes route");
+  }
+
+  return cachedFetch(`cache:pr-file-diff-summaries:${url.pathname}${url.search}`, async () => {
+    const response = await fetch(url, {
+      credentials: "include",
+      headers: { Accept: "application/json" },
+      redirect: "error",
+    });
+    if (!response.ok) throw new Error(`PR changes request returned ${response.status}`);
+    const summaries = parsePRFileDiffSummaries(await response.text());
+    if (!summaries) throw new Error("Missing PR file diff summaries");
+    return summaries;
+  });
 }
 
 async function fetchPRBranches(
@@ -944,6 +967,8 @@ async function handleMessage(
         ok: true,
         data: await fetchPRDiffStats(request.owner, request.repo, request.prNumbers),
       };
+    case "FETCH_PR_FILE_DIFF_SUMMARIES":
+      return { ok: true, data: await fetchPRFileDiffSummaries(request.view) };
     case "FETCH_COMMIT_DIFF_STATS":
       return {
         ok: true,
