@@ -1,4 +1,4 @@
-import { isCommitsListPage, isIssueOrPRListPage } from "./page-detect";
+import { isCommitsListPage, isIssueOrPRListPage, isPRFilesChangedPage } from "./page-detect";
 import { ISSUE_TITLE_SELECTOR, PR_DASHBOARD_SELECTOR, PR_TITLE_SELECTOR } from "./pr-list-dom";
 import { watchReactReady } from "./react-ready";
 
@@ -42,6 +42,14 @@ document.addEventListener("turbo:render", scheduleHandlers);
 // Fallback for popstate (back/forward)
 window.addEventListener("popstate", () => {
   setTimeout(runHandlers, 0);
+});
+
+window.navigation?.addEventListener("currententrychange", ({ from }) => {
+  if (!isPRFilesChangedPage() || !from.url) return;
+  const previous = new URL(from.url);
+  if (previous.pathname !== location.pathname || previous.search !== location.search) {
+    scheduleHandlers();
+  }
 });
 
 // Polling fallback — GitHub's SPA doesn't always fire Turbo events reliably.

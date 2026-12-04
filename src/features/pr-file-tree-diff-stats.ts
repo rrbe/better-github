@@ -1,5 +1,7 @@
 import { isPRFilesChangedPage } from "../lib/page-detect";
 import { buildDiffStatsBadge, type DiffStats } from "../lib/diff-stats-badge";
+import { fetchPRFileDiffSummaries } from "../lib/github-api";
+import { parsePRFileDiffSummaries, type PRFileDiffSummary } from "../lib/pr-file-diff-summaries";
 
 const BADGE_CLASS = "better-github-file-tree-diff-stats";
 const TREE_SELECTOR = '#pr-file-tree, [class*="PullRequestFileTree-module__sidebar"], file-tree';
@@ -11,8 +13,12 @@ const RELEVANT_SELECTOR = `${TREE_SELECTOR}, ${HEADER_SELECTOR}, ${DATA_SELECTOR
 let root: Element | null = null;
 let observer: MutationObserver | null = null;
 let frame: number | null = null;
-let summarySource: Node | null = null;
-const directoryTotals = new Map<string, DiffStats>();
+let summary: {
+  view: string;
+  source: Node | null;
+  requested: boolean;
+  totals: Map<string, DiffStats> | null;
+} | null = null;
 
 export function cleanupPRFileTreeDiffStats(): void {
   observer?.disconnect();
@@ -20,8 +26,7 @@ export function cleanupPRFileTreeDiffStats(): void {
   root = null;
   if (frame !== null) cancelAnimationFrame(frame);
   frame = null;
-  summarySource = null;
-  directoryTotals.clear();
+  summary = null;
   document.querySelectorAll(`.${BADGE_CLASS}`).forEach((badge) => badge.remove());
 }
 
@@ -39,37 +44,43 @@ function updateBadge(container: Element, stats?: DiffStats): void {
   else container.append(badge);
 }
 
-function readDirectoryTotals(tree: Element): void {
+function readDirectoryTotals(tree: Element): Map<string, DiffStats> | null {
   const app = tree.closest("react-app");
   const currentView = location.pathname + location.search;
+  const state =
+    summary?.view === currentView
+      ? summary
+      : { view: currentView, source: null, requested: false, totals: null };
+  summary = state;
   const source =
     app?.getAttribute("initial-path") === currentView
       ? (app.querySelector(DATA_SELECTOR)?.firstChild ?? null)
       : null;
-  if (source === summarySource) return;
-  summarySource = source;
-  directoryTotals.clear();
-  if (!source?.textContent) return;
+  if (source?.textContent && source !== state.source) {
+    state.source = source;
+    const entries = parsePRFileDiffSummaries(source.textContent);
+    if (entries) state.totals = totalByDirectory(entries);
+  }
+  if (!state.totals && !state.requested) {
+    state.requested = true;
+    void fetchPRFileDiffSummaries(currentView).then((entries) => {
+      if (
+        !entries ||
+        summary !== state ||
+        state.totals ||
+        location.pathname + location.search !== currentView
+      ) {
+        return;
+      }
+      state.totals = totalByDirectory(entries);
+      updateStats();
+    });
+  }
+  return state.totals;
+}
 
-  let entries;
-  try {
-    const { payload } = JSON.parse(source.textContent);
-    const route = payload?.pullRequestsChangesWithRangeRoute ?? payload?.pullRequestsChangesRoute;
-    entries = route?.diffSummaries;
-  } catch {
-    return;
-  }
-  if (!Array.isArray(entries)) return;
-  for (const entry of entries) {
-    if (
-      typeof entry?.path !== "string" ||
-      !Number.isInteger(entry.linesAdded) ||
-      !Number.isInteger(entry.linesDeleted) ||
-      entry.linesAdded < 0 ||
-      entry.linesDeleted < 0
-    )
-      return;
-  }
+function totalByDirectory(entries: PRFileDiffSummary[]): Map<string, DiffStats> {
+  const directoryTotals = new Map<string, DiffStats>();
   for (const { path, linesAdded, linesDeleted } of entries) {
     for (let slash = path.indexOf("/"); slash >= 0; slash = path.indexOf("/", slash + 1)) {
       const directory = path.slice(0, slash);
@@ -83,6 +94,7 @@ function readDirectoryTotals(tree: Element): void {
       directoryTotals.set(directory, total);
     }
   }
+  return directoryTotals;
 }
 
 function updateClassicTree(tree: Element): void {
@@ -128,12 +140,12 @@ function updateStats(): void {
     updateClassicTree(tree);
     return;
   }
-  readDirectoryTotals(tree);
+  const directoryTotals = readDirectoryTotals(tree);
   for (const folder of tree.querySelectorAll(
     `li[role="treeitem"][aria-expanded]${DISPLAYED_LEVELS}`,
   )) {
     const label = folder.firstElementChild?.querySelector('[class*="TreeViewItemContentText"]');
-    if (label) updateBadge(label, directoryTotals.get(folder.id));
+    if (label) updateBadge(label, directoryTotals?.get(folder.id));
   }
 }
 
@@ -155,7 +167,7 @@ export function injectPRFileTreeDiffStats(): void {
         if (target?.closest(`.${BADGE_CLASS}`)) return false;
         const nodes = [...mutation.addedNodes, ...mutation.removedNodes];
         if (
-          nodes.length &&
+          mutation.addedNodes.length &&
           nodes.every((node) => node instanceof Element && node.matches(`.${BADGE_CLASS}`))
         )
           return false;

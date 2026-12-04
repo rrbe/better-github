@@ -15,6 +15,7 @@ import type {
   ReleaseAssetDownload,
   ContributorInfo,
 } from "./messages";
+import type { PRFileDiffSummary } from "./pr-file-diff-summaries";
 
 function sendMessage<T>(request: ServiceWorkerRequest): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -168,6 +169,15 @@ export async function fetchPRDiffStats(
   } catch (err) {
     console.error("[Better GitHub] Failed to fetch diff stats:", err);
     return [];
+  }
+}
+
+export async function fetchPRFileDiffSummaries(view: string): Promise<PRFileDiffSummary[] | null> {
+  try {
+    return await sendMessage<PRFileDiffSummary[]>({ type: "FETCH_PR_FILE_DIFF_SUMMARIES", view });
+  } catch (err) {
+    console.error("[Better GitHub] Failed to fetch PR file diff summaries:", err);
+    return null;
   }
 }
 

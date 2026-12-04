@@ -140,6 +140,65 @@ test("places the commit fold control on the hydrated toolbar", async ({ page }) 
   await expect(page.locator(fold)).toBeVisible(promptly);
 });
 
+test("shows directory totals after switching from a PR conversation to Files changed", async ({
+  page,
+  context,
+}) => {
+  const conversation = `${repo}/pull/42`;
+  const changes = `${conversation}/changes`;
+  const range = `${changes}/abc123`;
+  let requests = 0;
+  await context.route(`https://github.com${changes}**`, (route) => {
+    requests++;
+    const isRange = new URL(route.request().url()).pathname === range;
+    const key = isRange ? "pullRequestsChangesWithRangeRoute" : "pullRequestsChangesRoute";
+    return route.fulfill({
+      json: {
+        payload: {
+          [key]: {
+            diffSummaries: [{ path: "src/lib/a.ts", linesAdded: isRange ? 3 : 9, linesDeleted: 1 }],
+          },
+        },
+      },
+    });
+  });
+
+  const tree = `<ul id="pr-file-tree"><li role="treeitem" aria-level="1" aria-expanded="false" id="src">
+    <div><span class="TreeViewItemContentText">src</span></div></li></ul>`;
+  await openFixture(
+    page,
+    "pull/42",
+    `${nav}<main><react-app initial-path="${conversation}">
+      <script type="application/json" data-target="react-app.embeddedData">{"payload":{"pullRequestsConversationsRoute":{}}}</script>
+      <div id="pr-view">Conversation</div>
+    </react-app></main>`,
+  );
+  await expect(page.locator(releases)).toBeVisible();
+  const switchView = (view) =>
+    page.evaluate(
+      ({ view, tree }) => {
+        history.pushState(null, "", view);
+        document.querySelector("#pr-view").innerHTML = tree;
+      },
+      { view, tree },
+    );
+
+  const folderTotal = page.locator(".better-github-file-tree-diff-stats");
+  await switchView(changes);
+  await expect(folderTotal).toHaveText("+9−1", promptly);
+  await switchView(range);
+  await expect(folderTotal).toHaveText("+3−1", promptly);
+  await page.evaluate((tree) => {
+    document.querySelector("#pr-view").innerHTML = tree;
+  }, tree);
+  await expect(folderTotal).toHaveText("+3−1", promptly);
+  await switchView(changes);
+  await expect(folderTotal).toHaveText("+9−1", promptly);
+  await folderTotal.evaluate((element) => element.remove());
+  await expect(folderTotal).toHaveText("+9−1", promptly);
+  expect(requests).toBe(2);
+});
+
 test("shows diff stats after hydration and after in-page commit pagination", async ({
   page,
   context,

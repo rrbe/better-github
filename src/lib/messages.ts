@@ -116,6 +116,7 @@ export type ServiceWorkerRequest =
   | { type: "FETCH_PR_REVIEW_STATUSES"; owner: string; repo: string; prNumbers: number[] }
   | { type: "FETCH_PR_REVIEW_THREAD_DETAILS"; owner: string; repo: string; prNumber: number }
   | { type: "FETCH_PR_DIFF_STATS"; owner: string; repo: string; prNumbers: number[] }
+  | { type: "FETCH_PR_FILE_DIFF_SUMMARIES"; view: string }
   | { type: "FETCH_COMMIT_DIFF_STATS"; owner: string; repo: string; shas: string[] }
   | { type: "APPROVE_PR"; owner: string; repo: string; prNumber: number; body?: string }
   | { type: "FETCH_REPO_TAGS"; owner: string; repo: string }
