@@ -1,3 +1,10 @@
+export interface ActionFailure {
+  jobId: number;
+  job: string;
+  step: string;
+  number: number;
+}
+
 export interface PRBranchInfo {
   number: number;
   headRef: string;
@@ -113,6 +120,7 @@ export interface ContributorInfo {
 }
 
 export type ServiceWorkerRequest =
+  | { type: "FETCH_ACTION_FAILURE"; owner: string; repo: string; runId: string }
   | { type: "FETCH_PR_BRANCHES"; owner: string; repo: string; prNumbers: number[]; state: string; page: number }
   | { type: "FETCH_PR_CONFLICT_STATUSES"; owner: string; repo: string; prNumbers: number[] }
   | { type: "FETCH_PR_REVIEW_STATUSES"; owner: string; repo: string; prNumbers: number[] }

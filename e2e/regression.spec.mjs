@@ -317,3 +317,32 @@ test("previews files on hover and preserves the link to all changes", async ({ p
   await expect(file).toBeHidden();
   expect(fileRequests()).toBe(1);
 });
+
+test("links to the failed step only when a failed run scrolls into view", async ({ page, context }) => {
+  const requests = [];
+  await context.route("https://api.github.com/**/jobs?*", (route) => {
+    requests.push(new URL(route.request().url()).pathname);
+    return route.fulfill({
+      json: {
+        jobs: [
+          { conclusion: "success" },
+          {
+            id: 141, name: "test", conclusion: "failure",
+            steps: [{ number: 10, name: "Test the current GitHub UI", conclusion: "failure" }],
+          },
+        ],
+      },
+    });
+  });
+  const row = (id, icon) => `<li><div data-listview-item-title-container><h4><a href="${repo}/actions/runs/${id}">CI ${id}</a></h4></div>
+    <svg class="octicon-${icon}"></svg><div class="container__VGL_Vt"><div class="inner__Rm1Enx"></div></div></li>`;
+  await openFixture(page, "actions", `${nav}<ul>${row(184, "check-circle-fill")}
+    <li style="height:150vh"></li>${row(185, "x-circle-fill")}</ul>`);
+  await expect(page.locator(releases)).toBeVisible();
+  expect(requests).toEqual([]);
+  await page.getByText("CI 185").scrollIntoViewIfNeeded();
+  await expect(page.getByRole("link", { name: "test → Test the current GitHub UI" })).toHaveAttribute(
+    "href", `${repo}/actions/runs/185/job/141#step:10:1`,
+  );
+  expect(requests).toEqual([`/repos${repo}/actions/runs/185/jobs`]);
+});

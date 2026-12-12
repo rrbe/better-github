@@ -386,6 +386,17 @@ file-tree button > .better-github-file-tree-diff-stats {
   color: var(--fgColor-muted, var(--color-fg-muted, #656d76));
 }
 
+/* Workflow runs */
+.better-github-action-failure {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--fgColor-danger, #d1242f);
+}
+
 /* Release Asset Downloads */
 .better-github-asset-downloads {
   display: inline-flex;

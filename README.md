@@ -98,6 +98,10 @@ Better GitHub is a Chrome extension that enhances the GitHub experience. Inspire
       <img src="docs/screenshots/contributor-card.png" alt="Contributor Card" width="430" />
    </details>
 
+### Actions
+
+- **Actions failures** — Failed runs show a link to the first failed step in the job log.
+
 ### Commits
 
 - **Commit Tags** — Show git tags as badges on the commits list page, so you can instantly see which commits are tagged releases.

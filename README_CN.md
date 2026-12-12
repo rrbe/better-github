@@ -98,6 +98,10 @@ Better GitHub 是一个增强 GitHub 使用体验的 Chrome 插件，灵感源�
       <img src="docs/screenshots/contributor-card.png" alt="贡献者背景卡" width="430" />
    </details>
 
+### Actions
+
+- **Actions 失败步骤** — 在失败的运行记录下显示首个失败步骤，点击直达对应日志。
+
 ### Commits
 
 - **Commit 标签显示** — 在 commits 列表页展示 git tag 标记，一眼看出哪些 commit 对应了 release 版本。

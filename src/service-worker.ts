@@ -1,5 +1,6 @@
 import type {
   ServiceWorkerRequest,
+  ActionFailure,
   ServiceWorkerResponse,
   PRBranchInfo,
   PRConflictStatus,
@@ -82,6 +83,32 @@ function restHeaders(
   const headers: Record<string, string> = { Accept: accept };
   if (token) headers["Authorization"] = `Bearer ${token}`;
   return headers;
+}
+
+interface WorkflowJob {
+  id: number;
+  name: string;
+  conclusion: string;
+  steps: { number: number; name: string; conclusion: string }[];
+}
+
+// Show one actionable link per run, even when a whole build matrix fails.
+async function fetchActionFailure(owner: string, repo: string, runId: string): Promise<ActionFailure | null> {
+  return cachedFetch(`cache:action-failure:${owner}/${repo}:${runId}`, async () => {
+    const headers = restHeaders(await getToken());
+    const url = `https://api.github.com/repos/${owner}/${repo}/actions/runs/${runId}/jobs`;
+    for (let page = 1; ; page++) {
+      const response = await fetch(`${url}?page=${page}`, { headers });
+      if (!response.ok) throw new Error(`Workflow jobs request returned ${response.status}`);
+      const { jobs }: { jobs: WorkflowJob[] } = await response.json();
+      for (const job of jobs) {
+        if (job.conclusion !== "failure") continue;
+        const step = job.steps?.find((s) => s.conclusion === "failure");
+        if (step) return { jobId: job.id, job: job.name, step: step.name, number: step.number };
+      }
+      if (!response.headers.get("link")?.includes('rel="next"')) return null;
+    }
+  });
 }
 
 async function fetchPRFileDiffSummaries(view: string): Promise<PRFileDiffSummary[]> {
@@ -974,6 +1001,8 @@ async function handleMessage(
   request: ServiceWorkerRequest,
 ): Promise<ServiceWorkerResponse<unknown>> {
   switch (request.type) {
+    case "FETCH_ACTION_FAILURE":
+      return { ok: true, data: await fetchActionFailure(request.owner, request.repo, request.runId) };
     case "FETCH_PR_BRANCHES":
       return {
         ok: true,

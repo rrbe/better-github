@@ -1,5 +1,6 @@
 import type {
   ServiceWorkerRequest,
+  ActionFailure,
   PRBranchInfo,
   PRConflictStatus,
   PRReviewStatus,
@@ -75,6 +76,15 @@ export async function fetchContributorInfo(
     });
   } catch (err) {
     console.error("[Better GitHub] Failed to fetch contributor info:", err);
+    return null;
+  }
+}
+
+export async function fetchActionFailure(owner: string, repo: string, runId: string) {
+  try {
+    return await sendMessage<ActionFailure | null>({ type: "FETCH_ACTION_FAILURE", owner, repo, runId });
+  } catch (err) {
+    console.error("[Better GitHub] Failed to fetch workflow jobs:", err);
     return null;
   }
 }

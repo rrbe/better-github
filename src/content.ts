@@ -1,5 +1,6 @@
 import { onPageReady, startNavigation } from "./lib/navigation";
 import { initLocale, setLocale, LOCALE_KEY, type LocalePref } from "./lib/i18n";
+import { injectActionFailures } from "./features/action-failure";
 import { injectPRBranchNames } from "./features/pr-branch-names";
 import { injectNumberCopy } from "./features/number-copy";
 import {
@@ -222,6 +223,7 @@ onPageReady(async () => {
   // Always-on features
   injectFileAgeColor();
   injectNumberCopy();
+  injectActionFailures();
 
   // Reserve row height with skeleton placeholders before any async fetch starts
   // — avoids layout-shift "flash" when real badges arrive.
