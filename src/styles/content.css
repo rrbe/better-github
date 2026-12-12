@@ -356,6 +356,15 @@ a.better-github-review-popover-item:hover {
   margin-top: 4px;
 }
 
+/* Classic file labels reserve bold text width with a hidden ::before. */
+li[role="treeitem"] [data-bg-directory]::before {
+  content: attr(data-bg-directory);
+  visibility: visible !important;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--fgColor-muted, #656d76);
+}
+
 .better-github-file-tree-diff-stats,
 .better-github-preview-file-stats {
   display: inline-flex;

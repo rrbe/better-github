@@ -393,3 +393,29 @@ test("requests only the latest issue comment on hover", async ({ page, context }
   await reply.hover();
   expect(requests).toEqual([`https://api.github.com/repos${repo}/issues/7/comments?per_page=1&page=31`]);
 });
+
+test("disambiguates file and conversation paths with directory totals disabled", async ({
+  page,
+  context,
+}) => {
+  const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
+  await worker.evaluate(() => chrome.storage.local.set({ "feature-pr-file-tree-diff-stats": false }));
+  const file = (dir) => `<li role="treeitem" data-tree-entry-type="file">
+    <span hidden data-filterable-item-text>src/${dir}/sbom/workspace.rs</span>
+    <a href="#diff-${dir}"><span class="ActionList-item-label">workspace.rs</span></a></li>`;
+  await openFixture(
+    page,
+    "pull/65/files",
+    `<main><style>.ActionList-item-label::before { visibility: hidden !important }</style>
+      <file-tree><ul>${file("cli")}${file("tests")}</ul></file-tree>
+      <div id="conversations-menu"></div></main>`,
+  );
+  const label = page.locator(".ActionList-item-label").first();
+  await expect(label).toHaveAttribute("data-bg-directory", "cli/sbom/");
+  expect(await label.evaluate((el) => getComputedStyle(el, "::before").visibility)).toBe("visible");
+  await page.locator("#conversations-menu").evaluate((menu) => {
+    menu.innerHTML = `<a class="js-conversations-menu-item">
+      <div class="select-menu-item-text color-fg-muted">.../tests/sbom/workspace.rs</div></a>`;
+  });
+  await expect(page.locator(".select-menu-item-text")).toHaveText("tests/sbom/workspace.rs", promptly);
+});

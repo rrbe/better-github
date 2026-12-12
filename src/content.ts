@@ -231,6 +231,8 @@ onPageReady(async () => {
   // — avoids layout-shift "flash" when real badges arrive.
   reserveInfoRowSkeletons(flags);
 
+  // File name disambiguation shares the tree observer even with totals off.
+  if (!flags["feature-pr-file-tree-diff-stats"]) injectPRFileTreeDiffStats(false);
   for (const key of FEATURE_KEYS) {
     if (flags[key]) {
       injectFeature(key);

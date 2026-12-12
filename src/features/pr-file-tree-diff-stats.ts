@@ -1,3 +1,4 @@
+import { updatePRFilePaths } from "./pr-file-paths";
 import { isPRFilesChangedPage } from "../lib/page-detect";
 import { buildDiffStatsBadge, type DiffStats } from "../lib/diff-stats-badge";
 import { fetchPRFileDiffSummaries } from "../lib/github-api";
@@ -8,8 +9,10 @@ const TREE_SELECTOR = '#pr-file-tree, [class*="PullRequestFileTree-module__sideb
 const DISPLAYED_LEVELS = ':is([aria-level="1"], [aria-level="2"], [aria-level="3"])';
 const HEADER_SELECTOR = ".js-file-header[data-anchor]";
 const DATA_SELECTOR = 'script[data-target="react-app.embeddedData"]';
-const RELEVANT_SELECTOR = `${TREE_SELECTOR}, ${HEADER_SELECTOR}, ${DATA_SELECTOR}`;
+const RELEVANT_SELECTOR = `${TREE_SELECTOR}, ${HEADER_SELECTOR}, ${DATA_SELECTOR}, #conversations-menu`;
 
+let showTotals = true;
+let indexedTree: Element | null = null;
 let root: Element | null = null;
 let observer: MutationObserver | null = null;
 let frame: number | null = null;
@@ -25,6 +28,7 @@ export function cleanupPRFileTreeDiffStats(): void {
   observer?.disconnect();
   observer = null;
   root = null;
+  indexedTree = null;
   if (frame !== null) cancelAnimationFrame(frame);
   frame = null;
   summary = null;
@@ -140,6 +144,11 @@ function updateStats(): void {
   }
   const tree = document.querySelector(TREE_SELECTOR);
   if (!tree) return;
+  if (indexedTree !== tree) {
+    updatePRFilePaths(tree);
+    indexedTree = tree;
+  }
+  if (!showTotals) return;
   if (tree.matches("file-tree")) {
     updateClassicTree(tree);
     return;
@@ -153,7 +162,8 @@ function updateStats(): void {
   }
 }
 
-export function injectPRFileTreeDiffStats(): void {
+export function injectPRFileTreeDiffStats(enabled = true): void {
+  showTotals = enabled;
   if (!isPRFilesChangedPage()) {
     cleanupPRFileTreeDiffStats();
     return;
@@ -187,6 +197,7 @@ export function injectPRFileTreeDiffStats(): void {
       if (!relevant) return;
       frame = requestAnimationFrame(() => {
         frame = null;
+        indexedTree = null;
         updateStats();
       });
     });

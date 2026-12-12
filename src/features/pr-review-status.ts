@@ -2,6 +2,7 @@ import { collectPRRows } from "../lib/pr-list-dom";
 import { isPRListPage, getRepoInfo } from "../lib/page-detect";
 import { fetchPRReviewStatuses, fetchReviewThreadDetails } from "../lib/github-api";
 import type { ReviewThreadDetail } from "../lib/messages";
+import { shortestFilePaths } from "../lib/file-paths";
 import { createListPopover } from "../lib/list-popover";
 import { insertInfoRowItem } from "../lib/info-row";
 // Aliased to `i18n` because this module already uses `t` as a thread loop var.
@@ -43,13 +44,6 @@ const COMMENT_ICON =
   '<path d="M1 2.75C1 1.784 1.784 1 2.75 1h10.5c.966 0 1.75.784 1.75 1.75v7.5A1.75 1.75 0 0 1 13.25 12H9.06l-2.573 2.573A1.458 1.458 0 0 1 4 13.543V12H2.75A1.75 1.75 0 0 1 1 10.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h4.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"></path>' +
   "</svg>";
 
-/** Last path segment, so a long `a/b/c/file.ts` shows as just `file.ts`. */
-function basename(path: string): string {
-  if (!path) return "";
-  const parts = path.split("/");
-  return parts[parts.length - 1] || path;
-}
-
 /** A single muted status line (loading / load-failed) inside the popover. */
 function buildMessage(text: string): HTMLElement {
   const message = document.createElement("div");
@@ -67,7 +61,7 @@ function commentText({ author, snippet }: { author: string; snippet: string }): 
 /**
  * Build the rows listing each unresolved thread. Styled after GitHub's own
  * hovercard / checks dropdown: a bordered header and tidy rows. Long text is
- * tamed entirely in CSS (path → basename + ellipsis, body → 2-line clamp), so
+ * tamed entirely in CSS (short paths + ellipsis, body → 2-line clamp), so
  * the popover keeps a fixed width no matter how verbose a comment is. Each row
  * links to its first comment's `#discussion_r…` anchor.
  */
@@ -88,6 +82,7 @@ function buildThreadRows(threads: ReviewThreadDetail[]): Node[] {
   header.append(icon, headerLabel);
   nodes.push(header);
 
+  const names = shortestFilePaths(threads.map((t) => t.path));
   for (const t of threads.slice(0, MAX_POPOVER_ITEMS)) {
     // An <a> so clicking jumps straight to the thread; falls back to a div when
     // the API gave us no permalink.
@@ -99,7 +94,7 @@ function buildThreadRows(threads: ReviewThreadDetail[]): Node[] {
 
     const head = document.createElement("div");
     head.className = "better-github-review-popover-loc";
-    const file = t.path ? basename(t.path) : i18n("reviewGeneralComment");
+    const file = t.path ? names.get(t.path)! : i18n("reviewGeneralComment");
     const locText = document.createElement("span");
     locText.className = "better-github-review-popover-loc-text";
     locText.textContent = t.line != null ? `${file}:${t.line}` : file;
