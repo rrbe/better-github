@@ -233,6 +233,7 @@ a.better-github-review-popover-item:hover {
 }
 
 .better-github-review-popover-more {
+  display: block;
   padding: 6px 12px;
   font-size: 12px;
   color: var(--fgColor-muted, var(--color-fg-muted, #656d76));
@@ -241,6 +242,7 @@ a.better-github-review-popover-item:hover {
 
 /* Transient states: "Loading…" while the detail query runs, "couldn't load" on
    failure. */
+.better-github-preview-message,
 .better-github-review-popover-message {
   padding: 8px 12px;
   font-size: 12px;
@@ -292,6 +294,27 @@ a.better-github-review-popover-item:hover {
   word-break: break-word;
 }
 
+.better-github-preview-file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 12px;
+  font: 12px/18px ui-monospace, SFMono-Regular, Consolas, monospace;
+  color: var(--fgColor-default, #1f2328);
+}
+
+.better-github-preview-file > :first-child {
+  direction: rtl;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.better-github-preview-file:hover {
+  background: var(--bgColor-muted, #f6f8fa);
+  text-decoration: none;
+}
+
 /* Diff Stats Badge — used by PR list and commits list */
 .better-github-diff-stats,
 .better-github-commit-diff-stats {
@@ -314,7 +337,8 @@ a.better-github-review-popover-item:hover {
   margin-top: 4px;
 }
 
-.better-github-file-tree-diff-stats {
+.better-github-file-tree-diff-stats,
+.better-github-preview-file-stats {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;

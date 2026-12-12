@@ -172,6 +172,14 @@ export async function fetchPRDiffStats(
   }
 }
 
+export async function fetchPRFilePreview(
+  owner: string,
+  repo: string,
+  prNumber: number,
+): Promise<PRFileDiffSummary[]> {
+  return sendMessage<PRFileDiffSummary[]>({ type: "FETCH_PR_FILE_PREVIEW", owner, repo, prNumber });
+}
+
 export async function fetchPRFileDiffSummaries(view: string): Promise<PRFileDiffSummary[] | null> {
   try {
     return await sendMessage<PRFileDiffSummary[]>({ type: "FETCH_PR_FILE_DIFF_SUMMARIES", view });

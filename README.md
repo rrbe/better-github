@@ -58,7 +58,7 @@ Better GitHub is a Chrome extension that enhances the GitHub experience. Inspire
       <img src="docs/screenshots/pr-review-status.png" alt="PR Review Status" width="430" />
    </details>
 
-- **PR Diff Stats** — Show additions, deletions, and changed file count (e.g. `+223 −114 · 5 files`) on each row of the PR list. Requires a token.
+- **PR Diff Stats** — Show additions, deletions, and changed file count (e.g. `+223 −114 · 5 files`) on each row of the PR list. Requires a token. Hover to preview up to eight files and click a file to jump to its diff.
 
    <details>
       <summary>Screenshot</summary>

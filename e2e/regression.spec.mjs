@@ -233,10 +233,8 @@ test("shows diff stats after hydration and after in-page commit pagination", asy
   );
 });
 
-test("keeps unresolved discussions clickable outside GitHub's clipped PR rows", async ({
-  page,
-  context,
-}) => {
+async function openPRList(page, context) {
+  let fileRequests = 0;
   const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
   await worker.evaluate(() => chrome.storage.local.set({ githubToken: "fixture" }));
   const url = `https://github.com${repo}/pull/65#discussion_r1`;
@@ -246,8 +244,10 @@ test("keeps unresolved discussions clickable outside GitHub's clipped PR rows", 
     line: 42,
     comments: { nodes: [{ author: { login: "sam" }, bodyText: "Check this", url }] },
   };
-  await context.route("https://api.github.com/graphql", (route) =>
-    route.fulfill({
+  await context.route("https://api.github.com/graphql", (route) => {
+    const preview = route.request().postDataJSON().query.includes("files(first: 8)");
+    if (preview) fileRequests++;
+    return route.fulfill({
       json: {
         data: {
           repository: {
@@ -259,12 +259,18 @@ test("keeps unresolved discussions clickable outside GitHub's clipped PR rows", 
               additions: 501,
               deletions: 717,
               changedFiles: 2,
+              files: preview && {
+                nodes: [
+                  { path: "package.json", linesAdded: 8, linesDeleted: 12 },
+                  { path: "pnpm-lock.yaml", linesAdded: 493, linesDeleted: 705 },
+                ],
+              },
             },
           },
         },
       },
-    }),
-  );
+    });
+  });
   await openFixture(
     page,
     "pulls?q=is%3Apr+sort%3Aupdated-desc",
@@ -274,10 +280,40 @@ test("keeps unresolved discussions clickable outside GitHub's clipped PR rows", 
          <div class="container__VGL_Vt"><div class="inner__Rm1Enx"></div></div>
        </li></ul></react-app>`,
   );
+  return () => fileRequests;
+}
+
+test("keeps unresolved discussions clickable outside GitHub's clipped PR rows", async ({
+  page,
+  context,
+}) => {
+  await openPRList(page, context);
+  const url = `https://github.com${repo}/pull/65#discussion_r1`;
   await page.getByRole("button", { name: "1 unresolved" }).click();
   const discussion = page.getByRole("link", { name: /Check this/ });
   await expect(discussion).toHaveAttribute("href", url);
   await discussion.click({ trial: true, timeout: 1500 });
   await page.keyboard.press("Escape");
   await expect(discussion).toBeHidden();
+});
+
+test("previews files on hover and preserves the link to all changes", async ({ page, context }) => {
+  const fileRequests = await openPRList(page, context);
+  const changes = `${repo}/pull/65/changes`;
+  const stats = page.getByRole("link", { name: /501 additions/ });
+  await expect(stats).toHaveAttribute("href", changes);
+  expect(fileRequests()).toBe(0);
+  await stats.hover();
+  const file = page.getByRole("link", { name: /package.json/ });
+  await expect(file).toHaveAttribute(
+    "href",
+    `https://github.com${changes}#diff-7ae45ad102eab3b6d7e7896acd08c427a9b25b346470d7bc6507b6481575d519`,
+  );
+  // A page refresh pass cleans up file-tree totals outside Files changed.
+  await page.evaluate(() => document.dispatchEvent(new Event("turbo:render")));
+  await file.hover();
+  await expect(file).toContainText("+8−12", promptly);
+  await page.mouse.move(0, 0);
+  await expect(file).toBeHidden();
+  expect(fileRequests()).toBe(1);
 });

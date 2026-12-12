@@ -389,6 +389,24 @@ async function fetchPRReviewThreadDetails(
   return batched[0] ?? [];
 }
 
+// A list preview only needs the first few file summaries, never full patches.
+async function fetchPRFilePreview(owner: string, repo: string, prNumber: number) {
+  const [files] = await fetchGraphQLBatch<number, PRFileDiffSummary[]>({
+    cachePrefix: "pr-file-preview",
+    owner,
+    repo,
+    keys: [prNumber],
+    aliasFor: (n) => `pr_${n}`,
+    buildNodeQuery: (n) => `pullRequest(number: ${n}) {
+      files(first: 8) {
+        nodes { path linesAdded: additions linesDeleted: deletions }
+      }
+    }`,
+    parseNode: (_n, pr) => (pr.files as { nodes: PRFileDiffSummary[] } | null)?.nodes ?? null,
+  });
+  return files ?? [];
+}
+
 async function fetchPRDiffStats(
   owner: string,
   repo: string,
@@ -981,6 +999,8 @@ async function handleMessage(
         ok: true,
         data: await fetchPRDiffStats(request.owner, request.repo, request.prNumbers),
       };
+    case "FETCH_PR_FILE_PREVIEW":
+      return { ok: true, data: await fetchPRFilePreview(request.owner, request.repo, request.prNumber) };
     case "FETCH_PR_FILE_DIFF_SUMMARIES":
       return { ok: true, data: await fetchPRFileDiffSummaries(request.view) };
     case "FETCH_COMMIT_DIFF_STATS":

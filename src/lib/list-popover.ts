@@ -1,3 +1,5 @@
+import { t } from "./i18n";
+
 // GitHub's list rows use content-visibility: auto, which clips descendants even
 // with a high z-index. A native popover stays in the row DOM but paints above it.
 let dismiss: (() => void) | undefined;
@@ -53,4 +55,36 @@ export function createListPopover(host: HTMLElement, onClose: () => void) {
   }
 
   return { body, show, hide };
+}
+
+export function attachHoverPreview(host: HTMLElement, load: () => Promise<Node[]>) {
+  let open = false;
+  let timer: ReturnType<typeof setTimeout>;
+  const { body, show, hide } = createListPopover(host, () => {
+    open = false;
+  });
+
+  host.addEventListener("mouseenter", () => {
+    clearTimeout(timer);
+    if (open) return;
+    timer = setTimeout(async () => {
+      if (!host.isConnected) return;
+      body.className = "better-github-preview-message";
+      body.textContent = t("loading");
+      show();
+      open = true;
+      const rows = await load().catch(() => []);
+      if (rows.length) {
+        body.className = "";
+        body.replaceChildren(...rows);
+      } else {
+        body.textContent = t("failedToLoad");
+      }
+    }, 300);
+  });
+  host.addEventListener("mouseleave", () => {
+    clearTimeout(timer);
+    // Let the pointer cross the gap to the links inside the preview.
+    timer = setTimeout(hide, 200);
+  });
 }

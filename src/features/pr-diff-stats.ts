@@ -1,12 +1,32 @@
 import { collectPRRows } from "../lib/pr-list-dom";
 import { isPRListPage, getRepoInfo } from "../lib/page-detect";
-import { fetchPRDiffStats } from "../lib/github-api";
+import { attachHoverPreview } from "../lib/list-popover";
+import type { PRFileDiffSummary } from "../lib/pr-file-diff-summaries";
+import { fetchPRDiffStats, fetchPRFilePreview } from "../lib/github-api";
 import { insertInfoRowItem } from "../lib/info-row";
 import { buildDiffStatsBadge } from "../lib/diff-stats-badge";
 import { clearSkeletons } from "../lib/info-row-skeleton";
 import { t } from "../lib/i18n";
 
 const BADGE_CLASS = "better-github-diff-stats";
+
+async function fileLink(file: PRFileDiffSummary, changes: string): Promise<HTMLAnchorElement> {
+  // Both GitHub diff views use the SHA-256 of the full path for file anchors.
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(file.path));
+  const hash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const link = document.createElement("a");
+  link.href = `${changes}#diff-${hash}`;
+  link.className = "better-github-preview-file";
+  const path = document.createElement("span");
+  path.textContent = file.path;
+  const stats = buildDiffStatsBadge(
+    { additions: file.linesAdded, deletions: file.linesDeleted, changedFiles: null },
+    "better-github-preview-file-stats",
+  );
+  stats.removeAttribute("title");
+  link.append(path, stats);
+  return link;
+}
 
 export async function injectPRDiffStats(): Promise<void> {
   if (!isPRListPage()) return;
@@ -36,9 +56,24 @@ export async function injectPRDiffStats(): Promise<void> {
       const link = document.createElement("a");
       link.href = `/${info.owner}/${info.repo}/pull/${prNumber}/changes`;
       const badge = buildDiffStatsBadge(stat, BADGE_CLASS);
-      badge.title += `\n${t("prDiffStatsLinkHint")}`;
+      link.setAttribute("aria-label", `${badge.title}. ${t("prDiffStatsLinkHint")}`);
+      badge.removeAttribute("title");
       link.appendChild(badge);
-      insertInfoRowItem(row, "diff", link);
+      const wrapper = document.createElement("span");
+      wrapper.append(link);
+      attachHoverPreview(wrapper, async () => {
+        const files = await fetchPRFilePreview(info.owner, info.repo, prNumber);
+        const rows = await Promise.all(files.map((file) => fileLink(file, link.href)));
+        if (files.length && stat.changedFiles > files.length) {
+          const more = document.createElement("a");
+          more.className = "better-github-review-popover-more";
+          more.href = link.href;
+          more.textContent = t("reviewMore", String(stat.changedFiles - files.length));
+          rows.push(more);
+        }
+        return rows;
+      });
+      insertInfoRowItem(row, "diff", wrapper);
     }
   } finally {
     clearSkeletons("prDiff");
