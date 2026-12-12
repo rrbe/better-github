@@ -28,9 +28,7 @@ function attachDelegatedClickHandler(): void {
     try {
       await navigator.clipboard.writeText(branchName);
       badge.classList.add(COPIED_CLASS);
-      badge.textContent = t("copied");
       setTimeout(() => {
-        badge.textContent = badge.dataset.branch || branchName;
         badge.classList.remove(COPIED_CLASS);
       }, 1500);
     } catch {

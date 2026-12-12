@@ -53,6 +53,7 @@ react-app:is([app-name="pull-requests"], [app-name="repo"])
   color: transparent;
 }
 
+.better-github-branch-copied::after,
 .better-github-number-copied::after {
   content: "✓";
   position: absolute;
@@ -96,9 +97,10 @@ react-app:is([app-name="pull-requests"], [app-name="repo"])
   color: var(--fgColor-onEmphasis, var(--color-fg-on-emphasis, #fff));
 }
 
-.better-github-branch-copied {
-  background-color: var(--bgColor-success-muted, var(--color-success-subtle, #dafbe1)) !important;
-  color: var(--fgColor-success, var(--color-success-fg, #1a7f37)) !important;
+.better-github-branch-badge.better-github-branch-copied {
+  position: relative;
+  background-color: var(--bgColor-success-muted, var(--color-success-subtle, #dafbe1));
+  color: transparent;
 }
 
 /* PR conflict status — looks like GitHub's yellow label, but is not interactive. */

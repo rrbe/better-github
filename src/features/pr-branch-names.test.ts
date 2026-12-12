@@ -102,7 +102,8 @@ describe("injectPRBranchNames", () => {
     await Promise.resolve();
 
     expect(writeText).toHaveBeenCalledWith("feature/a");
-    expect(badge.textContent).toBe("Copied!");
+    expect(badge.textContent).toBe("feature/a");
+    expect(badge.classList.contains("better-github-branch-copied")).toBe(true);
   });
 
   afterEach(() => {

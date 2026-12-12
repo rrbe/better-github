@@ -348,3 +348,20 @@ test("links to the failed step only when a failed run scrolls into view", async 
   );
   expect(requests).toEqual([`/repos${repo}/actions/runs/185/jobs`]);
 });
+
+test("copying either branch keeps the diff stats in place", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], {
+    origin: "https://github.com",
+  });
+  await openPRList(page, context);
+  const stats = page.getByRole("link", { name: /501 additions/ });
+  await expect(stats).toBeVisible();
+  const before = await stats.boundingBox();
+  for (const name of ["testing", "fix/config"]) {
+    const branch = page.getByText(name, { exact: true });
+    await branch.click();
+    await expect(branch).toHaveClass(/branch-copied/);
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(name);
+    expect(await stats.boundingBox()).toEqual(before);
+  }
+});
