@@ -78,6 +78,8 @@ Better GitHub 是一个增强 GitHub 使用体验的 Chrome 插件，灵感源�
 
 ### PR 详情页
 
+- **PR 首次发布版本** — 在已合并 PR 的 **Merged** 旁显示首个包含合并提交的正式版本，点击版本号直达对应的 GitHub Release。
+
 - **PR 快速 Approve** — 在 PR 详情页的 Reviewers 侧边栏添加"approve now"快捷按钮，快速通过 PR。需要 token。
 
    <details>

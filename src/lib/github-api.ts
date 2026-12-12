@@ -3,6 +3,7 @@ import type {
   ActionFailure,
   IssueComment,
   PRBranchInfo,
+  PRMerge,
   PRConflictStatus,
   PRReviewStatus,
   ReviewThreadDetail,
@@ -298,6 +299,14 @@ export async function fetchForks(owner: string, repo: string): Promise<ForkInfo[
   } catch (err) {
     console.error("[Better GitHub] Failed to fetch forks:", err);
     return [];
+  }
+}
+
+export async function fetchPRRelease(owner: string, repo: string, prNumber: number, merge?: PRMerge) {
+  try {
+    return await sendMessage<string | null>({ type: "FETCH_PR_RELEASE", owner, repo, prNumber, merge });
+  } catch {
+    return null;
   }
 }
 

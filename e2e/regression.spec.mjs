@@ -482,3 +482,50 @@ test("copies a file location from the line menu on a branch with a slash", async
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`src/cart item.ts:${lines}`);
   }
 });
+
+test("links a merged PR to its first release and respects the setting without a reload", async ({
+  page,
+  context,
+}) => {
+  const sha = "a".repeat(40);
+  const requests = [];
+  await context.route("https://api.github.com/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    requests.push(path);
+    if (path === `/repos${repo}/releases`) {
+      return route.fulfill({ json: [{ tag_name: "v1.22.0", published_at: "2026-11-29T12:00:00Z" }] });
+    }
+    if (path === `/repos${repo}/compare/${sha}...v1.22.0`) {
+      return route.fulfill({ json: { status: "ahead" } });
+    }
+    return route.fulfill({ status: 404 });
+  });
+  const path = "pull/66";
+  const pullRequest = { number: 66, mergeCommitSha: sha, mergedTime: "2026-11-29T08:00:00Z" };
+  const data = { payload: { pullRequestsLayoutRoute: { pullRequest } } };
+  await setFeature(context, "feature-pr-release", false);
+  await openFixture(
+    page,
+    path,
+    `<react-app app-name="repo" initial-path="${repo}/${path}">
+       <script type="application/json" data-target="react-app.embeddedData">${JSON.stringify(data)}</script>
+       <div style="height: 150vh"></div>
+       <div data-component="PageHeader.Description"><span data-status="pullMerged">Merged</span></div>
+       <div data-component="PH_LeadingVisual"><span data-status="pullMerged">Merged</span></div>
+     </react-app>`,
+  );
+  const badge = page.getByRole("link", { name: "First released in v1.22.0" });
+  await expect(page.getByText("Merged")).toHaveCount(2);
+  expect(requests).toEqual([]);
+  await setFeature(context, "feature-pr-release", true);
+  await expect(page.getByText("Merged").first()).not.toBeInViewport();
+  expect(requests).toEqual([]);
+  await page.getByText("Merged").first().scrollIntoViewIfNeeded();
+  await expect(badge).toHaveAttribute("href", `${repo}/releases/tag/v1.22.0`, promptly);
+  await setFeature(context, "feature-pr-release", false);
+  await expect(badge).toHaveCount(0, promptly);
+  await expect(page.getByText("Merged")).toHaveCount(2);
+  await setFeature(context, "feature-pr-release", true);
+  await expect(badge).toBeVisible(promptly);
+  expect(requests).toEqual([`/repos${repo}/releases`, `/repos${repo}/compare/${sha}...v1.22.0`]);
+});

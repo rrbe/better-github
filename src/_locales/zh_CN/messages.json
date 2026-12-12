@@ -123,6 +123,10 @@
   "featPrApproveNowDesc": {
     "message": "在 PR 详情页的 Reviewers 侧边栏添加「立即批准」快捷入口。需要令牌。"
   },
+  "featPrReleaseName": { "message": "PR 首次发布版本" },
+  "featPrReleaseDesc": {
+    "message": "在已合并的 PR 页面显示首次包含该提交的正式版本，点击版本号可查看发布详情。"
+  },
   "featPrFileTreeDiffStatsName": { "message": "文件树增删行数" },
   "featPrFileTreeDiffStatsDesc": {
     "message": "在 PR 文件树前三层目录的右侧显示增删行数，包含所有子目录的改动。"
@@ -193,6 +197,10 @@
     "placeholders": { "error": { "content": "$1", "example": "Not Found" } }
   },
 
+  "firstPRRelease": {
+    "message": "首次发布于 $tag$",
+    "placeholders": { "tag": { "content": "$1", "example": "v1.22.0" } }
+  },
   "commitTagTitle": {
     "message": "Tag: $name$",
     "placeholders": { "name": { "content": "$1", "example": "v1.0.0" } }

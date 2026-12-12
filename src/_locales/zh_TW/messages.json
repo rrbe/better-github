@@ -123,6 +123,10 @@
   "featPrApproveNowDesc": {
     "message": "在 PR 詳情頁的 Reviewers 側邊欄新增「立即核准」快速入口。需要權杖。"
   },
+  "featPrReleaseName": { "message": "PR 首次發布版本" },
+  "featPrReleaseDesc": {
+    "message": "在已合併的 PR 頁面顯示首次包含該提交的正式版本，點擊版本號可查看發布詳情。"
+  },
   "featPrFileTreeDiffStatsName": { "message": "檔案樹增刪行數" },
   "featPrFileTreeDiffStatsDesc": {
     "message": "在 PR 檔案樹前三層目錄的右側顯示增刪行數，包含所有子目錄的變更。"
@@ -193,6 +197,10 @@
     "placeholders": { "error": { "content": "$1", "example": "Not Found" } }
   },
 
+  "firstPRRelease": {
+    "message": "首次發布於 $tag$",
+    "placeholders": { "tag": { "content": "$1", "example": "v1.22.0" } }
+  },
   "commitTagTitle": {
     "message": "Tag: $name$",
     "placeholders": { "name": { "content": "$1", "example": "v1.0.0" } }

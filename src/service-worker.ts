@@ -4,6 +4,7 @@ import type {
   IssueComment,
   ServiceWorkerResponse,
   PRBranchInfo,
+  PRMerge,
   PRConflictStatus,
   PRReviewStatus,
   ReviewThreadDetail,
@@ -868,6 +869,110 @@ async function fetchReleaseCount(owner: string, repo: string): Promise<number | 
   });
 }
 
+interface ReleaseSummary {
+  tag_name: string;
+  draft: boolean;
+  prerelease: boolean;
+  published_at: string | null;
+}
+
+// Keep release notes and asset lists out of the session cache. Several PRs in
+// the same repository often land on the same release page.
+function fetchReleasePage(repository: string, page: number, headers: Record<string, string>) {
+  return cachedFetch(`cache:release-page:${repository}:${page}`, async () => {
+    const response = await fetch(
+      `https://api.github.com/repos/${repository}/releases?per_page=10&page=${page}`,
+      { headers },
+    );
+    if (!response.ok) throw new Error(`Release list returned ${response.status}`);
+    const releases: ReleaseSummary[] = await response.json();
+    const published = [];
+    for (const release of releases) {
+      if (release.draft || !release.published_at) continue;
+      published.push({
+        tag: release.tag_name,
+        time: Date.parse(release.published_at),
+        prerelease: release.prerelease,
+      });
+    }
+    published.sort((a, b) => a.time - b.time);
+    const last = parseLastPage(response.headers.get("Link") ?? "") ?? page;
+    return { published, last };
+  });
+}
+
+async function fetchContainingTags(repository: string, sha: string) {
+  const response = await fetch(`https://github.com/${repository}/branch_commits/${sha}`, {
+    credentials: "include",
+    headers: { "X-Requested-With": "XMLHttpRequest" },
+  });
+  if (!response.ok) throw new Error(`Commit tags returned ${response.status}`);
+  const links = (await response.text()).matchAll(/href="[^"]*?\/releases\/tag\/([^"]+)"/g);
+  return new Set(Array.from(links, (link) => decodeURIComponent(link[1])));
+}
+
+async function fetchPRRelease(owner: string, repo: string, prNumber: number, merge?: PRMerge) {
+  const repository = `${owner}/${repo}`;
+  const api = `https://api.github.com/repos/${repository}`;
+  return cachedFetch(`cache:pr-release:${repository}:${prNumber}`, async () => {
+    const headers = restHeaders(await getToken());
+    // A client-side navigation can leave the previous PR's embedded data in place.
+    if (!merge) {
+      const response = await fetch(`${api}/pulls/${prNumber}`, { headers });
+      if (!response.ok) throw new Error(`Pull request returned ${response.status}`);
+      const pr = await response.json();
+      if (!pr.merged_at) return null;
+      merge = { sha: pr.merge_commit_sha, mergedAt: pr.merged_at };
+    }
+    const since = Date.parse(merge.mergedAt);
+    if (!Number.isFinite(since) || !/^[0-9a-f]{40}$/.test(merge.sha)) return null;
+
+    // Pages run newest first. Seek to the page containing the merge date
+    // instead of reading the whole history for an old PR.
+    let page = 1;
+    let { published, last } = await fetchReleasePage(repository, page, headers);
+    if (published[0]?.time < since) last = 1;
+    while (page < last) {
+      const middle = Math.ceil((page + last) / 2);
+      const candidate = await fetchReleasePage(repository, middle, headers);
+      const newest = candidate.published.at(-1);
+      if (!newest || newest.time >= since) {
+        page = middle;
+        published = candidate.published;
+      } else {
+        last = middle - 1;
+      }
+    }
+
+    // A maintenance release published after the merge may be on another
+    // branch. Compare the actual merge SHA to each candidate tag.
+    let comparisons = 0;
+    let containingTags: Set<string> | undefined;
+    for (;;) {
+      for (const { tag, time, prerelease } of published) {
+        if (time < since || prerelease) continue;
+        // Long-lived branches can have hundreds of unrelated releases. After
+        // the first few misses, check the remaining tags in one GitHub lookup.
+        if (comparisons === 3) {
+          containingTags ??= await fetchContainingTags(repository, merge.sha);
+          if (!containingTags.size) return null;
+          if (containingTags.has(tag)) return tag;
+          continue;
+        }
+        // GitHub only includes file patches on page 1. We need just the status.
+        const ref = `${merge.sha}...${encodeURIComponent(tag)}`;
+        comparisons++;
+        const response = await fetch(`${api}/compare/${ref}?per_page=1&page=2`, { headers });
+        if (!response.ok) throw new Error(`Release comparison returned ${response.status}`);
+        const { status } = await response.json();
+        if (status === "ahead" || status === "identical") return tag;
+      }
+      if (--page === 0) return null;
+      published = (await fetchReleasePage(repository, page, headers)).published;
+    }
+  });
+}
+
 async function fetchReleaseDownloads(
   owner: string,
   repo: string,
@@ -1072,6 +1177,11 @@ async function handleMessage(
       };
     case "FETCH_PR_FILE_PREVIEW":
       return { ok: true, data: await fetchPRFilePreview(request.owner, request.repo, request.prNumber) };
+    case "FETCH_PR_RELEASE":
+      return {
+        ok: true,
+        data: await fetchPRRelease(request.owner, request.repo, request.prNumber, request.merge),
+      };
     case "FETCH_PR_FILE_DIFF_SUMMARIES":
       return { ok: true, data: await fetchPRFileDiffSummaries(request.view) };
     case "FETCH_COMMIT_DIFF_STATS":

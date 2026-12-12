@@ -720,6 +720,22 @@ file-tree button > .better-github-file-tree-diff-stats {
   text-decoration: none;
 }
 
+.better-github-pr-release {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: min(280px, 100vw - 160px);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--fgColor-accent, #0969da);
+}
+
+.better-github-pr-release > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Releases Tab */
 .better-github-releases-tab {
   /* Inherits styling from cloned tab element */

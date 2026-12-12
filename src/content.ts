@@ -13,6 +13,7 @@ import {
   injectPRConflictIndicator,
 } from "./features/pr-conflict-indicator";
 import { injectPRReviewStatus } from "./features/pr-review-status";
+import { cleanupPRRelease, injectPRRelease } from "./features/pr-release";
 import { cleanupPRDiffStats, injectPRDiffStats, setPRFilePreviews } from "./features/pr-diff-stats";
 import {
   injectPRFileTreeDiffStats,
@@ -46,6 +47,7 @@ const FEATURE_KEYS = [
   "feature-pr-conflict-indicator",
   "feature-pr-review-status",
   "feature-pr-diff-stats",
+  "feature-pr-release",
   "feature-pr-file-tree-diff-stats",
   "feature-action-failure",
   "feature-release-tab",
@@ -73,6 +75,7 @@ const FEATURE_CLASSES: Record<FeatureKey, string[]> = {
   "feature-pr-branch-names": ["better-github-branch-badge", "bg-skeleton-pill--branch"],
   "feature-pr-conflict-indicator": ["better-github-conflict-indicator"],
   "feature-pr-review-status": ["better-github-review-status"],
+  "feature-pr-release": ["better-github-pr-release"],
   "feature-pr-diff-stats": ["better-github-diff-stats", "bg-skeleton-pill--pr-diff"],
   "feature-pr-file-preview": [],
   "feature-release-tab": ["better-github-releases-tab"],
@@ -97,6 +100,7 @@ const FEATURE_CLEANUPS: Partial<Record<FeatureKey, () => void>> = {
   "feature-issue-comment-preview": cleanupIssueCommentPreviews,
   "feature-pr-diff-stats": cleanupPRDiffStats,
   "feature-pr-file-preview": () => setPRFilePreviews(false),
+  "feature-pr-release": cleanupPRRelease,
   "feature-pr-file-tree-diff-stats": cleanupPRFileTreeDiffStats,
   "feature-pr-conflict-indicator": cleanupPRConflictIndicator,
   "feature-pr-label-position": cleanupPRLabelPosition,
@@ -163,6 +167,9 @@ function injectFeature(key: FeatureKey): void {
       break;
     case "feature-pr-review-status":
       injectPRReviewStatus();
+      break;
+    case "feature-pr-release":
+      injectPRRelease();
       break;
     case "feature-pr-diff-stats":
       injectPRDiffStats();

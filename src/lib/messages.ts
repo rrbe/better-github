@@ -70,6 +70,11 @@ export interface TagInfo {
   commitSha: string;
 }
 
+export interface PRMerge {
+  sha: string;
+  mergedAt: string;
+}
+
 export interface StargazerInfo {
   login: string;
   avatarUrl: string;
@@ -135,6 +140,7 @@ export type ServiceWorkerRequest =
   | { type: "FETCH_PR_REVIEW_THREAD_DETAILS"; owner: string; repo: string; prNumber: number }
   | { type: "FETCH_PR_DIFF_STATS"; owner: string; repo: string; prNumbers: number[] }
   | { type: "FETCH_PR_FILE_PREVIEW"; owner: string; repo: string; prNumber: number }
+  | { type: "FETCH_PR_RELEASE"; owner: string; repo: string; prNumber: number; merge?: PRMerge }
   | { type: "FETCH_PR_FILE_DIFF_SUMMARIES"; view: string }
   | { type: "FETCH_COMMIT_DIFF_STATS"; owner: string; repo: string; shas: string[] }
   | { type: "APPROVE_PR"; owner: string; repo: string; prNumber: number; body?: string }

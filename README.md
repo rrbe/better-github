@@ -78,6 +78,8 @@ Better GitHub is a Chrome extension that enhances the GitHub experience. Inspire
 
 ### PR details
 
+- **First PR Release** — On merged PRs, click the version next to **Merged** to open the first stable GitHub Release whose history includes the merge commit.
+
 - **PR Approve Now** — Add an "approve now" shortcut to the Reviewers sidebar on PR detail pages for quick approval. Requires a token.
 
    <details>

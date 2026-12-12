@@ -606,6 +606,93 @@ describe("service worker", () => {
     expect(vi.mocked(fetch).mock.calls[0][0]).toContain("/repos/owner/repo/forks");
   });
 
+  it("finds the first stable release containing the PR across release branches", async () => {
+    const state = await loadWorker("token");
+    const sha = "a".repeat(40);
+    const request = {
+      type: "FETCH_PR_RELEASE", owner: "owner", repo: "repo", prNumber: 7,
+      merge: { sha, mergedAt: "2026-06-03T00:00:00Z" },
+    } as const;
+    const fetchMock = vi.mocked(fetch);
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse([
+        { tag_name: "draft", draft: true, published_at: null },
+        { tag_name: "v3", published_at: "2026-06-10T00:00:00Z" },
+        { tag_name: "release/2", published_at: "2026-06-07T00:00:00Z" },
+        { tag_name: "v1.1", published_at: "2026-06-05T00:00:00Z" },
+        { tag_name: "v2-rc.1", prerelease: true, published_at: "2026-06-04T00:00:00Z" },
+        { tag_name: "v1", published_at: "2026-06-02T00:00:00Z" },
+      ]))
+      .mockResolvedValueOnce(jsonResponse({ status: "diverged" }))
+      .mockResolvedValueOnce(jsonResponse({ status: "ahead" }));
+
+    const response = await sendMessage(state.messageListeners[0], request);
+    expect(response).toEqual({ ok: true, data: "release/2" });
+    expect(await sendMessage(state.messageListeners[0], request)).toEqual(response);
+    expect(fetchMock.mock.calls.map(([url]) => new URL(String(url)).pathname)).toEqual([
+      "/repos/owner/repo/releases",
+      `/repos/owner/repo/compare/${sha}...v1.1`,
+      `/repos/owner/repo/compare/${sha}...release%2F2`,
+    ]);
+  });
+
+  it("matches later releases in bulk when the first releases are on other branches", async () => {
+    const state = await loadWorker();
+    const sha = "a".repeat(40);
+    const releases = [6, 5, 4, 3, 2, 1].map((day) => ({
+      tag_name: `v${day}`, published_at: `2026-01-0${day}T12:00:00Z`,
+    }));
+    const fetchMock = vi.mocked(fetch);
+    fetchMock.mockResolvedValueOnce(jsonResponse(releases));
+    for (let i = 0; i < 3; i++) fetchMock.mockResolvedValueOnce(jsonResponse({ status: "diverged" }));
+    fetchMock.mockResolvedValueOnce(new Response(
+      '<a href="/o/r/releases/tag/v6">v6</a><a href="/o/r/releases/tag/v5">v5</a>',
+    ));
+    const result = await sendMessage(state.messageListeners[0], {
+      type: "FETCH_PR_RELEASE", owner: "o", repo: "r", prNumber: 1,
+      merge: { sha, mergedAt: "2026-01-01T00:00:00Z" },
+    });
+    expect(result).toEqual({ ok: true, data: "v5" });
+    expect(fetchMock.mock.calls.at(-1)?.[0]).toBe(`https://github.com/o/r/branch_commits/${sha}`);
+  });
+
+  it("seeks to an old PR and continues to a newer page after a prerelease", async () => {
+    const state = await loadWorker();
+    const fetchMock = vi.mocked(fetch);
+    const page = (day: number, prerelease = false) => new Response(
+      JSON.stringify([{ tag_name: `v${day}`, published_at: `2026-01-0${day}T12:00:00Z`, prerelease }]),
+      { headers: { Link: '<https://api.github.com/repos/o/r/releases?per_page=10&page=8>; rel="last"' } },
+    );
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({ merged_at: "2026-01-04T00:00:00Z", merge_commit_sha: "b".repeat(40) }))
+      .mockResolvedValueOnce(page(8))
+      .mockResolvedValueOnce(page(4, true))
+      .mockResolvedValueOnce(page(2))
+      .mockResolvedValueOnce(page(3))
+      .mockResolvedValueOnce(page(5))
+      .mockResolvedValueOnce(jsonResponse({ status: "identical" }));
+    expect(await sendMessage(state.messageListeners[0], {
+      type: "FETCH_PR_RELEASE", owner: "o", repo: "r", prNumber: 5,
+    })).toEqual({ ok: true, data: "v5" });
+    expect(fetchMock.mock.calls.slice(1, -1).map(([url]) =>
+      new URL(String(url)).searchParams.get("page"),
+    )).toEqual(["1", "5", "7", "6", "4"]);
+  });
+
+  it("does not compare tags for a merged PR newer than all stable releases", async () => {
+    const state = await loadWorker();
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse([
+      { tag_name: "v2-rc", published_at: "2026-03-03T00:00:00Z", prerelease: true },
+      { tag_name: "v1", published_at: "2026-01-01T00:00:00Z" },
+    ]));
+    const result = await sendMessage(state.messageListeners[0], {
+      type: "FETCH_PR_RELEASE", owner: "o", repo: "r", prNumber: 3,
+      merge: { sha: "a".repeat(40), mergedAt: "2026-02-02T00:00:00Z" },
+    });
+    expect(result).toEqual({ ok: true, data: null });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
   it("fetches a release by tag and keeps zero-download assets", async () => {
     const state = await loadWorker("token");
     vi.mocked(fetch).mockResolvedValue(

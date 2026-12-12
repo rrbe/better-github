@@ -6,6 +6,7 @@ const FEATURE_KEYS = [
   "feature-pr-conflict-indicator",
   "feature-pr-review-status",
   "feature-pr-diff-stats",
+  "feature-pr-release",
   "feature-pr-file-tree-diff-stats",
   "feature-action-failure",
   "feature-release-tab",
