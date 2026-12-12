@@ -232,3 +232,50 @@ test("shows diff stats after hydration and after in-page commit pagination", asy
     `${repo}/releases/tag/v2`,
   );
 });
+
+test("keeps unresolved discussions clickable outside GitHub's clipped PR rows", async ({
+  page,
+  context,
+}) => {
+  const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
+  await worker.evaluate(() => chrome.storage.local.set({ githubToken: "fixture" }));
+  const url = `https://github.com${repo}/pull/65#discussion_r1`;
+  const thread = {
+    isResolved: false,
+    path: "src/config.ts",
+    line: 42,
+    comments: { nodes: [{ author: { login: "sam" }, bodyText: "Check this", url }] },
+  };
+  await context.route("https://api.github.com/graphql", (route) =>
+    route.fulfill({
+      json: {
+        data: {
+          repository: {
+            pr_65: {
+              reviewThreads: { totalCount: 1, nodes: [thread] },
+              headRefName: "fix/config",
+              additions: 501,
+              deletions: 717,
+              changedFiles: 2,
+            },
+          },
+        },
+      },
+    }),
+  );
+  await openFixture(
+    page,
+    "pulls?q=is%3Apr+sort%3Aupdated-desc",
+    `<react-app app-name="repo"><ul style="overflow:hidden">
+       <li style="content-visibility:auto; padding-bottom:10px">
+         <h3><a data-testid="listitem-title-link" href="${repo}/pull/65">Update config</a></h3>
+         <div class="container__VGL_Vt"><div class="inner__Rm1Enx"></div></div>
+       </li></ul></react-app>`,
+  );
+  await page.getByRole("button", { name: "1 unresolved" }).click();
+  const discussion = page.getByRole("link", { name: /Check this/ });
+  await expect(discussion).toHaveAttribute("href", url);
+  await discussion.click({ trial: true, timeout: 1500 });
+  await page.keyboard.press("Escape");
+  await expect(discussion).toBeHidden();
+});

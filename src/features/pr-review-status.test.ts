@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { setUrl } from "../test-utils/url";
 import { injectPRReviewStatus } from "./pr-review-status";
 import { fetchPRReviewStatuses, fetchReviewThreadDetails } from "../lib/github-api";
@@ -8,6 +8,17 @@ import { fetchPRReviewStatuses, fetchReviewThreadDetails } from "../lib/github-a
 vi.mock("../lib/github-api");
 
 const GH = "https://github.com";
+
+// happy-dom has no top layer. Playwright verifies real hit testing on clipped rows.
+beforeAll(() => {
+  HTMLElement.prototype.showPopover = vi.fn();
+  HTMLElement.prototype.hidePopover = vi.fn();
+});
+
+afterAll(() => {
+  Reflect.deleteProperty(HTMLElement.prototype, "showPopover");
+  Reflect.deleteProperty(HTMLElement.prototype, "hidePopover");
+});
 
 function twoPRRows(): void {
   document.body.innerHTML = `
