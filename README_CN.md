@@ -51,7 +51,7 @@ Better GitHub 是一个增强 GitHub 使用体验的 Chrome 插件，灵感源�
 
 - **PR 冲突标识** — 在存在合并冲突的 PR 列表项上显示警告。只读取状态，不会创建或修改仓库 Label。需要 token。
 
-- **PR Review 状态** — 在 PR 列表展示 review thread 的解决状态（已解决 / 未解决）。仅在 PR 存在 review thread 时显示，没有 review 评论的 PR 不会出现标记，draft PR 也不会。
+- **PR Review 状态** — 在 PR 列表展示 review thread 的解决状态（已解决 / 未解决）。仅在 PR 存在 review thread 时显示，没有 review 评论的 PR 不会出现标记，draft PR 也不会。点击未解决数量，可查看每条讨论的首条评论和最新回复。
 
    <details>
       <summary>示例截图</summary>

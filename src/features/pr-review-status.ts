@@ -58,6 +58,12 @@ function buildMessage(text: string): HTMLElement {
   return message;
 }
 
+function commentText({ author, snippet }: { author: string; snippet: string }): string {
+  const name = author ? `@${author}` : "";
+  const text = snippet.trim();
+  return name && text ? `${name}: ${text}` : name || text || i18n("reviewNoComment");
+}
+
 /**
  * Build the rows listing each unresolved thread. Styled after GitHub's own
  * hovercard / checks dropdown: a bordered header and tidy rows. Long text is
@@ -110,13 +116,14 @@ function buildThreadRows(threads: ReviewThreadDetail[]): Node[] {
 
     const body = document.createElement("div");
     body.className = "better-github-review-popover-body";
-    const author = t.author ? `@${t.author}` : "";
-    const snippet = t.snippet.trim();
-    body.textContent =
-      author && snippet ? `${author}: ${snippet}` : author || snippet || i18n("reviewNoComment");
-
-    item.appendChild(head);
-    item.appendChild(body);
+    body.textContent = commentText(t);
+    item.append(head, body);
+    if (t.latestReply) {
+      const reply = document.createElement("div");
+      reply.className = "better-github-review-popover-body better-github-review-reply";
+      reply.textContent = `↳ ${commentText(t.latestReply)}`;
+      item.append(reply);
+    }
     nodes.push(item);
   }
 

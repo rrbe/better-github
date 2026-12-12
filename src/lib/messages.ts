@@ -29,6 +29,7 @@ export interface ReviewThreadDetail {
   author: string;
   /** Plain-text body of the first comment (already stripped of Markdown by the API). */
   snippet: string;
+  latestReply?: { author: string; snippet: string };
   /** Permalink to the first comment, for jumping straight to the thread. */
   url: string;
 }

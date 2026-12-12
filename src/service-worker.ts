@@ -375,11 +375,15 @@ async function fetchPRReviewThreadDetails(
           line
           originalLine
           comments(first: 1) {
+            totalCount
             nodes {
               author { login }
               bodyText
               url
             }
+          }
+          latestReply: comments(last: 1) {
+            nodes { author { login } bodyText }
           }
         }
       }
@@ -393,7 +397,11 @@ async function fetchPRReviewThreadDetails(
           line: number | null;
           originalLine: number | null;
           comments: {
+            totalCount: number;
             nodes: Array<{ author: { login: string } | null; bodyText: string; url: string }>;
+          };
+          latestReply: {
+            nodes: Array<{ author: { login: string } | null; bodyText: string }>;
           };
         }>;
       };
@@ -401,6 +409,7 @@ async function fetchPRReviewThreadDetails(
         .filter((t) => !t.isResolved)
         .map((t) => {
           const first = t.comments?.nodes?.[0];
+          const reply = t.comments?.totalCount > 1 ? t.latestReply.nodes[0] : null;
           return {
             path: t.path ?? "",
             // Outdated threads carry their position in `originalLine`, not `line`.
@@ -409,6 +418,9 @@ async function fetchPRReviewThreadDetails(
             author: first?.author?.login ?? "",
             snippet: first?.bodyText ?? "",
             url: first?.url ?? "",
+            latestReply: reply
+              ? { author: reply.author?.login ?? "", snippet: reply.bodyText }
+              : undefined,
           };
         });
     },

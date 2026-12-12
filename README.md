@@ -51,7 +51,7 @@ Better GitHub is a Chrome extension that enhances the GitHub experience. Inspire
 
 - **PR Conflict Indicator** — Show a warning on PR list items that have merge conflicts. This is a read-only status and does not create or modify repository labels. Requires a token.
 
-- **PR Review Status** — Show review thread resolution status (resolved / unresolved) on the PR list. Only appears on PRs that have review threads; PRs without any review comments won't show a badge. Draft PRs are also excluded.
+- **PR Review Status** — Show review thread resolution status (resolved / unresolved) on the PR list. Only appears on PRs that have review threads; PRs without any review comments won't show a badge. Draft PRs are also excluded. Click an unresolved count to see the opening comment and latest reply in each thread.
 
    <details>
       <summary>Screenshot</summary>

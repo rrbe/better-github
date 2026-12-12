@@ -242,7 +242,8 @@ async function openPRList(page, context) {
     isResolved: false,
     path: "src/config.ts",
     line: 42,
-    comments: { nodes: [{ author: { login: "sam" }, bodyText: "Check this", url }] },
+    comments: { totalCount: 3, nodes: [{ author: { login: "sam" }, bodyText: "Check this", url }] },
+    latestReply: { nodes: [{ author: { login: "lee" }, bodyText: "Updated" }] },
   };
   await context.route("https://api.github.com/graphql", (route) => {
     const preview = route.request().postDataJSON().query.includes("files(first: 8)");
@@ -293,6 +294,7 @@ test("keeps unresolved discussions clickable outside GitHub's clipped PR rows", 
   const discussion = page.getByRole("link", { name: /Check this/ });
   await expect(discussion).toHaveAttribute("href", url);
   await discussion.click({ trial: true, timeout: 1500 });
+  await expect(discussion).toContainText("↳ @lee: Updated");
   await page.keyboard.press("Escape");
   await expect(discussion).toBeHidden();
 });

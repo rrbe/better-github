@@ -294,6 +294,11 @@ a.better-github-review-popover-item:hover {
   word-break: break-word;
 }
 
+.better-github-review-reply {
+  margin-left: 10px;
+  color: var(--fgColor-muted, #656d76);
+}
+
 .better-github-preview-file {
   display: flex;
   align-items: center;
