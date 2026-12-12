@@ -233,7 +233,7 @@ test("shows diff stats after hydration and after in-page commit pagination", asy
   );
 });
 
-async function openPRList(page, context) {
+async function openPRList(page, context, headRefName = "fix/config") {
   let fileRequests = 0;
   const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
   await worker.evaluate(() => chrome.storage.local.set({ githubToken: "fixture" }));
@@ -254,7 +254,7 @@ async function openPRList(page, context) {
           repository: {
             pr_65: {
               reviewThreads: { totalCount: 1, nodes: [thread] },
-              headRefName: "fix/config",
+              headRefName,
               baseRefName: "testing",
               baseRepository: { defaultBranchRef: { name: "main" } },
               additions: 501,
@@ -353,11 +353,14 @@ test("copying either branch keeps the diff stats in place", async ({ page, conte
   await context.grantPermissions(["clipboard-read", "clipboard-write"], {
     origin: "https://github.com",
   });
-  await openPRList(page, context);
+  const head = "feat/payment/long-branch-name-for-tracking-individual-refund-status";
+  await openPRList(page, context, head);
   const stats = page.getByRole("link", { name: /501 additions/ });
   await expect(stats).toBeVisible();
   const before = await stats.boundingBox();
-  for (const name of ["testing", "fix/config"]) {
+  const prefix = page.getByText(head, { exact: true }).locator("span").first();
+  expect(await prefix.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  for (const name of ["testing", head]) {
     const branch = page.getByText(name, { exact: true });
     await branch.click();
     await expect(branch).toHaveClass(/branch-copied/);

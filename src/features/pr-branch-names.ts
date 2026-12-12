@@ -40,9 +40,16 @@ function attachDelegatedClickHandler(): void {
 function branchBadge(name: string): HTMLElement {
   const badge = document.createElement("span");
   badge.className = BADGE_CLASS;
-  badge.textContent = name;
+  // Let the browser truncate the first half only when the row runs out of room.
+  const chars = Array.from(name);
+  const split = Math.ceil(chars.length / 2);
+  const start = document.createElement("span");
+  start.textContent = chars.slice(0, split).join("");
+  const end = document.createElement("span");
+  end.textContent = chars.slice(split).join("");
+  badge.append(start, end);
   badge.dataset.branch = name;
-  badge.title = t("branchCopyTitle");
+  badge.title = `${name}\n${t("branchCopyTitle")}`;
   return badge;
 }
 

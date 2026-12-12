@@ -74,7 +74,8 @@ react-app:is([app-name="pull-requests"], [app-name="repo"])
 }
 
 .better-github-branch-badge {
-  display: inline-block;
+  display: inline-flex;
+  min-width: 0;
   padding: 0 7px;
   font-family:
     ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
@@ -86,10 +87,21 @@ react-app:is([app-name="pull-requests"], [app-name="repo"])
   border: 1px solid transparent;
   border-radius: 2em;
   max-width: 300px;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
   cursor: pointer;
+}
+
+.better-github-branch-badge > span {
+  overflow: hidden;
+}
+
+.better-github-branch-badge > :first-child {
+  text-overflow: ellipsis;
+}
+
+.better-github-branch-badge > :last-child {
+  display: flex;
+  justify-content: flex-end;
 }
 
 .better-github-branch-badge:hover {
