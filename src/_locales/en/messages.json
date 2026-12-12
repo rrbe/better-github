@@ -69,6 +69,10 @@
   "featPrDiffStatsDesc": {
     "message": "Show additions, deletions, and file count (e.g. +223 −114 · 5 files) on the PR list. Requires a token."
   },
+  "featPrFilePreviewName": { "message": "PR File Preview" },
+  "featPrFilePreviewDesc": {
+    "message": "Hover over PR diff stats to preview up to eight changed files. Requires PR Diff Stats."
+  },
   "featPrLabelPositionName": { "message": "PR Label Position" },
   "featPrLabelPositionDesc": {
     "message": "Move labels to the front of PR titles for better visibility and scanning."

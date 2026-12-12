@@ -34,6 +34,7 @@ const FEATURE_KEYS = [
   "feature-action-failure",
   "feature-release-tab",
   "feature-release-downloads-count",
+  "feature-pr-file-preview",
   "feature-pr-label-position",
   "feature-pr-approve-now",
   "feature-default-sort",

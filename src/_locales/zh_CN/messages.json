@@ -69,6 +69,10 @@
   "featPrDiffStatsDesc": {
     "message": "在 PR 列表上显示新增、删除行数和文件数（如 +223 −114 · 5 files）。需要令牌。"
   },
+  "featPrFilePreviewName": { "message": "PR 变更文件预览" },
+  "featPrFilePreviewDesc": {
+    "message": "悬停 PR 差异统计可预览前 8 个变更文件。需开启「PR 差异统计」。"
+  },
   "featPrLabelPositionName": { "message": "PR 标签位置" },
   "featPrLabelPositionDesc": {
     "message": "将标签移到 PR 标题前面，便于查看和扫读。"

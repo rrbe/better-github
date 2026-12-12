@@ -9,6 +9,28 @@ import { clearSkeletons } from "../lib/info-row-skeleton";
 import { t } from "../lib/i18n";
 
 const BADGE_CLASS = "better-github-diff-stats";
+let previewsEnabled = false;
+let previews = new WeakMap<HTMLElement, { load: () => Promise<Node[]>; detach?: () => void }>();
+
+function updatePreviews(enabled: boolean): void {
+  for (const host of document.querySelectorAll<HTMLElement>('[data-bg-info-row-item="diff"]')) {
+    const preview = previews.get(host);
+    if (!preview) continue;
+    preview.detach?.();
+    preview.detach = enabled ? attachHoverPreview(host, preview.load) : undefined;
+  }
+}
+
+export function setPRFilePreviews(enabled: boolean): void {
+  if (previewsEnabled === enabled) return;
+  previewsEnabled = enabled;
+  updatePreviews(enabled);
+}
+
+export function cleanupPRDiffStats(): void {
+  if (previewsEnabled) updatePreviews(false);
+  previews = new WeakMap();
+}
 
 async function fileLink(file: PRFileDiffSummary, changes: string): Promise<HTMLAnchorElement> {
   // Both GitHub diff views use the SHA-256 of the full path for file anchors.
@@ -41,8 +63,9 @@ export async function injectPRDiffStats(): Promise<void> {
   if (prNumbers.length === 0) return;
 
   try {
+    const current = previews;
     const stats = await fetchPRDiffStats(info.owner, info.repo, prNumbers);
-    if (stats.length === 0) return;
+    if (current !== previews || stats.length === 0) return;
 
     const statsMap = new Map(stats.map((s) => [s.number, s]));
 
@@ -61,7 +84,7 @@ export async function injectPRDiffStats(): Promise<void> {
       link.appendChild(badge);
       const wrapper = document.createElement("span");
       wrapper.append(link);
-      attachHoverPreview(wrapper, async () => {
+      const load = async () => {
         const files = await fetchPRFilePreview(info.owner, info.repo, prNumber);
         const rows = await Promise.all(files.map((file) => fileLink(file, link.href)));
         if (files.length && stat.changedFiles > files.length) {
@@ -72,6 +95,10 @@ export async function injectPRDiffStats(): Promise<void> {
           rows.push(more);
         }
         return rows;
+      };
+      previews.set(wrapper, {
+        load,
+        detach: previewsEnabled ? attachHoverPreview(wrapper, load) : undefined,
       });
       insertInfoRowItem(row, "diff", wrapper);
     }

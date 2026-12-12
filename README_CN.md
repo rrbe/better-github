@@ -58,12 +58,14 @@ Better GitHub 是一个增强 GitHub 使用体验的 Chrome 插件，灵感源�
       <img src="docs/screenshots/pr-review-status.png" alt="PR Review 状态" width="430" />
    </details>
 
-- **PR Diff 统计** — 在 PR 列表的每一行展示新增行数、删除行数与变更文件数（例如 `+223 −114 · 5 files`）。需要 token。悬停可预览前 8 个文件，点击文件名直达对应的 diff。
+- **PR Diff 统计** — 在 PR 列表的每一行展示新增行数、删除行数与变更文件数（例如 `+223 −114 · 5 files`）。需要 token。
 
    <details>
       <summary>示例截图</summary>
       <img src="docs/screenshots/pr-commit-diff-stats.png" alt="PR Diff 统计" width="430" />
    </details>
+
+- **PR 变更文件预览** — 悬停 PR 差异统计可预览前 8 个文件，点击文件名直达对应的 diff。可以单独关闭预览，保留统计。
 
 - **Issue 最新回复预览** — 悬停 Issue 的评论数可预览最新回复，点击预览直达对应评论。
 

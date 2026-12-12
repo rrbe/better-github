@@ -69,6 +69,10 @@
   "featPrDiffStatsDesc": {
     "message": "在 PR 清單上顯示新增、刪除行數和檔案數（如 +223 −114 · 5 files）。需要權杖。"
   },
+  "featPrFilePreviewName": { "message": "PR 變更檔案預覽" },
+  "featPrFilePreviewDesc": {
+    "message": "將滑鼠移到 PR 差異統計可預覽前 8 個變更檔案。需開啟「PR 差異統計」。"
+  },
   "featPrLabelPositionName": { "message": "PR 標籤位置" },
   "featPrLabelPositionDesc": {
     "message": "將標籤移到 PR 標題前面，便於查看和掃讀。"

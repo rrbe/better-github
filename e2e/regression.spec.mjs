@@ -323,6 +323,20 @@ test("previews files on hover and preserves the link to all changes", async ({ p
   await page.mouse.move(0, 0);
   await expect(file).toBeHidden();
   expect(fileRequests()).toBe(1);
+  await setFeature(context, "feature-pr-file-preview", false);
+  const popover = page.locator('[data-bg-info-row-item="diff"] .better-github-list-popover');
+  await expect(popover).toHaveCount(0, promptly);
+  await expect(stats).toHaveAttribute("href", changes);
+  await stats.hover();
+  await setFeature(context, "feature-pr-file-preview", true);
+  await expect(file).toBeVisible(promptly);
+  await setFeature(context, "feature-pr-diff-stats", false);
+  await expect(stats).toHaveCount(0, promptly);
+  await expect(file).toHaveCount(0);
+  await setFeature(context, "feature-pr-diff-stats", true);
+  await stats.hover();
+  await expect(file).toBeVisible(promptly);
+  expect(fileRequests()).toBe(1);
 });
 
 test("links to the failed step only when a failed run scrolls into view", async ({ page, context }) => {
