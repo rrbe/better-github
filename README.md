@@ -110,6 +110,8 @@ Better GitHub is a Chrome extension that enhances the GitHub experience. Inspire
 
 ### Commits
 
+- **Compare Commits** — Hover over a commit and click the compare icon to set the base. Click the icon on another commit to open GitHub’s comparison. Click the base again or press Esc to cancel.
+
 - **Commit Tags** — Show git tags as badges on the commits list page, so you can instantly see which commits are tagged releases.
 
    <details>

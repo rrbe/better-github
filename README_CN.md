@@ -110,6 +110,8 @@ Better GitHub 是一个增强 GitHub 使用体验的 Chrome 插件，灵感源�
 
 ### Commits
 
+- **比较两个提交** — 悬停提交行，点击比较图标选定起点。再点击另一行的比较图标，即可打开 GitHub 对比页面。再次点击起点或按 Esc 取消。
+
 - **Commit 标签显示** — 在 commits 列表页展示 git tag 标记，一眼看出哪些 commit 对应了 release 版本。
 
    <details>

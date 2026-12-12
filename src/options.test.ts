@@ -17,6 +17,7 @@ const FEATURE_KEYS = [
   "feature-default-sort",
   "feature-commit-tags",
   "feature-commit-diff-stats",
+  "feature-commit-compare",
   "feature-trending-link",
   "feature-feed-auto-load",
   "feature-watch-fork-star-popup",

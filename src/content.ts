@@ -30,6 +30,7 @@ import { injectPRApproveNow } from "./features/pr-approve-now";
 import { applyDefaultSort } from "./features/default-sort";
 import { injectCommitTags } from "./features/commit-tags";
 import { injectCommitDiffStats } from "./features/commit-diff-stats";
+import { cleanupCommitCompare, injectCommitCompare } from "./features/commit-compare";
 import {
   cleanupWatchForkStarPopup,
   injectWatchForkStarPopup,
@@ -58,6 +59,7 @@ const FEATURE_KEYS = [
   "feature-default-sort",
   "feature-commit-tags",
   "feature-commit-diff-stats",
+  "feature-commit-compare",
   "feature-trending-link",
   "feature-feed-auto-load",
   "feature-watch-fork-star-popup",
@@ -85,6 +87,7 @@ const FEATURE_CLASSES: Record<FeatureKey, string[]> = {
   "feature-default-sort": [],
   "feature-commit-tags": ["better-github-commit-tag"],
   "feature-commit-diff-stats": ["better-github-commit-diff-stats", "bg-skeleton-pill--commit-diff"],
+  "feature-commit-compare": ["better-github-commit-compare"],
   "feature-feed-auto-load": [],
   "feature-trending-link": ["better-github-trending-nav"],
   "feature-watch-fork-star-popup": ["bg-wfs-popup"],
@@ -97,6 +100,7 @@ const FEATURE_CLASSES: Record<FeatureKey, string[]> = {
 // elements by class.
 const FEATURE_CLEANUPS: Partial<Record<FeatureKey, () => void>> = {
   "feature-action-failure": cleanupActionFailures,
+  "feature-commit-compare": cleanupCommitCompare,
   "feature-issue-comment-preview": cleanupIssueCommentPreviews,
   "feature-pr-diff-stats": cleanupPRDiffStats,
   "feature-pr-file-preview": () => setPRFilePreviews(false),
@@ -197,6 +201,9 @@ function injectFeature(key: FeatureKey): void {
       break;
     case "feature-commit-diff-stats":
       injectCommitDiffStats();
+      break;
+    case "feature-commit-compare":
+      injectCommitCompare();
       break;
     case "feature-trending-link":
       injectTrendingLink();

@@ -680,6 +680,37 @@ file-tree button > .better-github-file-tree-diff-stats {
   cursor: not-allowed;
 }
 
+.better-github-commit-compare {
+  display: inline-grid;
+  place-items: center;
+  align-self: center;
+  margin-inline-start: auto;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  color: var(--fgColor-muted, #656d76);
+  background: transparent;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  [data-testid="commit-row-item"]:not(:hover) .better-github-commit-compare[aria-pressed="false"]:not(:focus-visible) {
+    opacity: 0;
+  }
+}
+
+.better-github-commit-compare:hover {
+  background: var(--bgColor-neutral-muted, #afb8c133);
+}
+
+.better-github-commit-compare[aria-pressed="true"] {
+  color: var(--fgColor-accent, #0969da);
+  background: var(--bgColor-accent-muted, #ddf4ff);
+}
+
 /* Commit Tag Row */
 .better-github-commit-tag-row {
   display: flex;

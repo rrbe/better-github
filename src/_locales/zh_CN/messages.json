@@ -143,6 +143,10 @@
   "featCommitDiffStatsDesc": {
     "message": "在 Commits 列表页显示新增、删除行数和文件数（如 +223 −114 · 5 files）。需要令牌。"
   },
+  "featCommitCompareName": { "message": "比较两个提交" },
+  "featCommitCompareDesc": {
+    "message": "悬停提交行，点击比较图标选为起点，再选择另一个提交查看差异。"
+  },
   "featActionFailureName": { "message": "Actions 失败步骤" },
   "featActionFailureDesc": {
     "message": "在 Actions 列表中显示首个失败步骤，点击直达对应日志。"
@@ -197,6 +201,21 @@
     "placeholders": { "error": { "content": "$1", "example": "Not Found" } }
   },
 
+  "compareSelectBase": {
+    "message": "选择 $sha$ 作为比较起点",
+    "placeholders": { "sha": { "content": "$1", "example": "e423469" } }
+  },
+  "compareCancel": {
+    "message": "取消从 $sha$ 开始的比较",
+    "placeholders": { "sha": { "content": "$1", "example": "e423469" } }
+  },
+  "compareCommits": {
+    "message": "比较 $base$ → $head$",
+    "placeholders": {
+      "base": { "content": "$1", "example": "e423469" },
+      "head": { "content": "$2", "example": "e3b121d" }
+    }
+  },
   "firstPRRelease": {
     "message": "首次发布于 $tag$",
     "placeholders": { "tag": { "content": "$1", "example": "v1.22.0" } }

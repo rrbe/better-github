@@ -238,6 +238,51 @@ test("shows diff stats after hydration and after in-page commit pagination", asy
   );
 });
 
+test("compares commits in click order across history pages and clears a cancelled base", async ({
+  page,
+  context,
+}) => {
+  await stubCommitStats(context);
+  const row = (sha) => `<li data-testid="commit-row-item">
+    <h4><a href="${repo}/commit/${sha}">Commit ${sha[0]}</a></h4>
+    <div><div><button>Copy</button><a data-testid="commit-row-browse-repo" href="${repo}/tree/${sha}">Browse</a></div></div>
+  </li>`;
+  const base = "b".repeat(40);
+  const head = "a".repeat(40);
+  await openFixture(page, "commits/main/", `<ul>${row(base)}</ul>`);
+  const button = page.getByRole("button", { name: /comparison/ });
+  await expect(button).toHaveCSS("opacity", "0");
+  await page.getByRole("heading", { name: "Commit b" }).hover();
+  await expect(button).toHaveCSS("opacity", "1");
+  await button.click();
+  await page.mouse.move(0, 0);
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  await expect(button).toHaveCSS("opacity", "1");
+  await page.keyboard.press("Escape");
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await button.click();
+  await button.click();
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+
+  await button.click();
+  await setFeature(context, "feature-commit-compare", false);
+  await expect(button).toHaveCount(0, promptly);
+  await expect(page.getByRole("button", { name: "Copy" })).toBeVisible();
+  await setFeature(context, "feature-commit-compare", true);
+  await expect(button).toHaveAttribute("aria-pressed", "false", promptly);
+  await button.click();
+  await page.evaluate((next) => {
+    history.pushState(null, "", "/rrbe/better-github/commits/main?after=cursor");
+    document.querySelector("ul").innerHTML = next;
+  }, row(head));
+  const compare = page.getByRole("button", { name: "Compare bbbbbbb → aaaaaaa" });
+  await expect(compare).toBeVisible(promptly);
+  const url = `https://github.com${repo}/compare/${base}..${head}`;
+  await page.route(url, (route) => route.fulfill({ contentType: "text/html", body: "Diff" }));
+  await compare.click();
+  await expect(page).toHaveURL(url);
+});
+
 async function openPRList(page, context, headRefName = "fix/config") {
   let fileRequests = 0;
   const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
