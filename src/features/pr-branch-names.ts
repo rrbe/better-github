@@ -39,6 +39,15 @@ function attachDelegatedClickHandler(): void {
   });
 }
 
+function branchBadge(name: string): HTMLElement {
+  const badge = document.createElement("span");
+  badge.className = BADGE_CLASS;
+  badge.textContent = name;
+  badge.dataset.branch = name;
+  badge.title = t("branchCopyTitle");
+  return badge;
+}
+
 export async function injectPRBranchNames(): Promise<void> {
   attachDelegatedClickHandler();
 
@@ -59,22 +68,22 @@ export async function injectPRBranchNames(): Promise<void> {
 
     if (branches.length === 0) return;
 
-    const branchMap = new Map(branches.map((b) => [b.number, b.headRef]));
+    const branchMap = new Map(branches.map((b) => [b.number, b]));
 
     for (const [prNumber, row] of prRows) {
       if (!row.isConnected) continue;
-      const branchName = branchMap.get(prNumber);
-      if (!branchName) continue;
+      const branch = branchMap.get(prNumber);
+      if (!branch || row.querySelector(`.${BADGE_CLASS}`)) continue;
 
-      if (row.querySelector(`.${BADGE_CLASS}`)) continue;
-
-      const badge = document.createElement("span");
-      badge.className = BADGE_CLASS;
-      badge.textContent = branchName;
-      badge.dataset.branch = branchName;
-      badge.title = t("branchCopyTitle");
-
-      insertInfoRowItem(row, "branch", badge);
+      const head = branchBadge(branch.headRef);
+      if (!branch.baseRef) {
+        insertInfoRowItem(row, "branch", head);
+        continue;
+      }
+      const pair = document.createElement("span");
+      pair.className = "better-github-branch-pair";
+      pair.append(branchBadge(branch.baseRef), " ← ", head);
+      insertInfoRowItem(row, "branch", pair);
     }
   } finally {
     clearSkeletons("branch");

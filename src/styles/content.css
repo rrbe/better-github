@@ -64,6 +64,14 @@ react-app:is([app-name="pull-requests"], [app-name="repo"])
 }
 
 /* PR Branch Name Badge */
+.better-github-branch-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  color: var(--fgColor-muted, #656d76);
+}
+
 .better-github-branch-badge {
   display: inline-block;
   padding: 0 7px;

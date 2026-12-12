@@ -42,7 +42,7 @@ Better GitHub is a Chrome extension that enhances the GitHub experience. Inspire
       <img src="docs/screenshots/pr-issue-default-sort.png" alt="Default Sort by Updated" width="600" />
    </details>
 
-- **PR Branch Names** — Display source branch name next to each PR title. Click to copy.
+- **PR Branch Names** — Show the source branch and any non-default target. Click a branch to copy its name.
 
    <details>
       <summary>Screenshot</summary>

@@ -49,7 +49,7 @@
   },
   "featPrBranchNamesName": { "message": "PR Branch Names" },
   "featPrBranchNamesDesc": {
-    "message": "Display source branch name next to each PR title. Click the badge to copy."
+    "message": "Show the source branch and any non-default target. Click a branch to copy its name."
   },
   "featPrConflictIndicatorName": { "message": "PR Conflict Indicator" },
   "featPrConflictIndicatorDesc": {

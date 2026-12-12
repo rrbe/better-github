@@ -106,6 +106,18 @@ async function fetchPRFileDiffSummaries(view: string): Promise<PRFileDiffSummary
   });
 }
 
+function branchInfo(number: number, headRef: string, baseRef: string, defaultRef?: string): PRBranchInfo {
+  return defaultRef && baseRef !== defaultRef ? { number, headRef, baseRef } : { number, headRef };
+}
+
+function restBranchInfo(pr: {
+  number: number;
+  head: { ref: string };
+  base: { ref: string; repo: { default_branch: string } };
+}): PRBranchInfo {
+  return branchInfo(pr.number, pr.head.ref, pr.base.ref, pr.base.repo.default_branch);
+}
+
 async function fetchPRBranches(
   owner: string,
   repo: string,
@@ -127,9 +139,15 @@ async function fetchPRBranches(
       aliasFor: (number) => `pr_${number}`,
       buildNodeQuery: (number) => `pullRequest(number: ${number}) {
         headRefName
+        baseRefName
+        baseRepository { defaultBranchRef { name } }
       }`,
-      parseNode: (number, pr) =>
-        typeof pr.headRefName === "string" ? { number, headRef: pr.headRefName } : null,
+      parseNode: (number, pr) => {
+        const base = pr.baseRepository as { defaultBranchRef: { name: string } | null };
+        return typeof pr.headRefName === "string"
+          ? branchInfo(number, pr.headRefName, pr.baseRefName as string, base.defaultBranchRef?.name)
+          : null;
+      },
     });
   }
 
@@ -145,11 +163,8 @@ async function fetchPRBranches(
       return [];
     }
 
-    const pulls: Array<{ number: number; head: { ref: string } }> = await response.json();
-    return pulls.map((pr) => ({
-      number: pr.number,
-      headRef: pr.head.ref,
-    }));
+    const pulls = await response.json();
+    return pulls.map(restBranchInfo);
   });
 
   const missing = requested.filter(
@@ -166,8 +181,7 @@ async function fetchPRBranches(
           console.error(`[Better GitHub] API error: ${response.status} ${response.statusText}`);
           return [];
         }
-        const pull = (await response.json()) as { number: number; head: { ref: string } };
-        return [{ number: pull.number, headRef: pull.head.ref }];
+        return [restBranchInfo(await response.json())];
       }),
     ),
   );

@@ -1,6 +1,8 @@
 export interface PRBranchInfo {
   number: number;
   headRef: string;
+  /** Present only when targeting a non-default branch. */
+  baseRef?: string;
 }
 
 export interface PRConflictStatus {

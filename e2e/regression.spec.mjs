@@ -254,6 +254,8 @@ test("keeps unresolved discussions clickable outside GitHub's clipped PR rows", 
             pr_65: {
               reviewThreads: { totalCount: 1, nodes: [thread] },
               headRefName: "fix/config",
+              baseRefName: "testing",
+              baseRepository: { defaultBranchRef: { name: "main" } },
               additions: 501,
               deletions: 717,
               changedFiles: 2,

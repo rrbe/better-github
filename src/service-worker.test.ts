@@ -175,7 +175,7 @@ describe("service worker", () => {
     const second = sendMessage(state.messageListeners[0], request);
 
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    fetchDeferred.resolve(jsonResponse([{ number: 7, head: { ref: "feature/a" } }]));
+    fetchDeferred.resolve(jsonResponse([{ number: 7, head: { ref: "feature/a" }, base: { ref: "main", repo: { default_branch: "main" } } }]));
 
     expect(await first).toEqual({ ok: true, data: [{ number: 7, headRef: "feature/a" }] });
     expect(await second).toEqual({ ok: true, data: [{ number: 7, headRef: "feature/a" }] });
@@ -212,7 +212,7 @@ describe("service worker", () => {
       data: [{ number: 1, headRef: "stale" }],
       timestamp: 0,
     };
-    vi.mocked(fetch).mockResolvedValue(jsonResponse([{ number: 2, head: { ref: "fresh" } }]));
+    vi.mocked(fetch).mockResolvedValue(jsonResponse([{ number: 2, head: { ref: "fresh" }, base: { ref: "dev", repo: { default_branch: "dev" } } }]));
 
     const response = await sendMessage(state.messageListeners[0], {
       type: "FETCH_PR_BRANCHES",
@@ -235,8 +235,8 @@ describe("service worker", () => {
       jsonResponse({
         data: {
           repository: {
-            pr_7: { headRefName: "feature/a" },
-            pr_8: { headRefName: "fix/b" },
+            pr_7: { headRefName: "feature/a", baseRefName: "dev", baseRepository: { defaultBranchRef: { name: "dev" } } },
+            pr_8: { headRefName: "fix/b", baseRefName: "testing", baseRepository: { defaultBranchRef: { name: "dev" } } },
           },
         },
       }),
@@ -255,7 +255,7 @@ describe("service worker", () => {
       ok: true,
       data: [
         { number: 7, headRef: "feature/a" },
-        { number: 8, headRef: "fix/b" },
+        { number: 8, headRef: "fix/b", baseRef: "testing" },
       ],
     });
     expect(fetch).toHaveBeenCalledTimes(1);
@@ -267,7 +267,7 @@ describe("service worker", () => {
     const state = await loadWorker();
     vi.mocked(fetch)
       .mockResolvedValueOnce(jsonResponse([]))
-      .mockResolvedValueOnce(jsonResponse({ number: 7, head: { ref: "feature/a" } }));
+      .mockResolvedValueOnce(jsonResponse({ number: 7, head: { ref: "feature/a" }, base: { ref: "stable", repo: { default_branch: "main" } } }));
 
     const response = await sendMessage(state.messageListeners[0], {
       type: "FETCH_PR_BRANCHES",
@@ -280,7 +280,7 @@ describe("service worker", () => {
 
     expect(response).toEqual({
       ok: true,
-      data: [{ number: 7, headRef: "feature/a" }],
+      data: [{ number: 7, headRef: "feature/a", baseRef: "stable" }],
     });
     expect(vi.mocked(fetch).mock.calls[1][0]).toBe(
       "https://api.github.com/repos/owner/repo/pulls/7",
