@@ -419,3 +419,34 @@ test("disambiguates file and conversation paths with directory totals disabled",
   });
   await expect(page.locator(".select-menu-item-text")).toHaveText("tests/sbom/workspace.rs", promptly);
 });
+
+test("copies a file location from the line menu on a branch with a slash", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], {
+    origin: "https://github.com",
+  });
+  await openFixture(
+    page,
+    "blob/feat/cart/src/cart%20item.ts",
+    `<a data-testid="breadcrumbs-repo-link" href="${repo}/tree/feat/cart">better-github</a>
+     <button data-testid="highlighted-line-menu-button" aria-expanded="false">Line actions</button>
+     <template><ul role="menu" data-testid="highlighted-line-menu">
+      <li role="menuitem">Copy lines</li>
+      <li role="menuitem"><span data-component="ActionList.Item.Label">Copy permalink</span></li>
+     </ul></template>
+     <script>
+      document.querySelector("button").onclick = function () {
+        const menu = document.querySelector("ul");
+        if (menu) menu.remove();
+        else document.body.append(document.querySelector("template").content.cloneNode(true));
+        this.setAttribute("aria-expanded", String(!menu));
+      }
+     </script>`,
+  );
+  for (const [hash, lines] of [["#L12", "12"], ["#L32-L45", "32-45"]]) {
+    await page.evaluate((value) => { location.hash = value; }, hash);
+    await page.getByRole("button", { name: "Line actions" }).click();
+    await page.getByRole("menuitem", { name: "Copy path with line numbers" }).click();
+    await expect(page.getByRole("menu")).toBeHidden();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`src/cart item.ts:${lines}`);
+  }
+});

@@ -190,6 +190,7 @@
     "placeholders": { "count": { "content": "$1", "example": "1,234" } }
   },
   "copied": { "message": "Copied!" },
+  "copyFileLocation": { "message": "Copy path with line numbers" },
   "branchCopyTitle": { "message": "Click to copy branch name" },
   "prNumberCopyTitle": { "message": "Click to copy PR number" },
   "issueNumberCopyTitle": { "message": "Click to copy issue number" },

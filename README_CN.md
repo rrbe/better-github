@@ -151,6 +151,7 @@ Better GitHub 是一个增强 GitHub 使用体验的 Chrome 插件，灵感源�
 - PR/Issue number copy
 - 悬停 Issue 的评论数可预览最新回复，点击预览直达对应评论。
 - Files changed 文件树和讨论预览中，同名文件会显示能区分它们的最短路径。
+- 在文件中选中行号，点击行号旁的 **… → 复制路径和行号**，即可复制 `src/payment.ts:32-45` 这样的代码位置。
 
 ## 安装
 

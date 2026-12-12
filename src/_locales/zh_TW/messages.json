@@ -190,6 +190,7 @@
     "placeholders": { "count": { "content": "$1", "example": "1,234" } }
   },
   "copied": { "message": "已複製！" },
+  "copyFileLocation": { "message": "複製路徑和行號" },
   "branchCopyTitle": { "message": "點擊複製分支名稱" },
   "prNumberCopyTitle": { "message": "點擊複製 PR 編號" },
   "issueNumberCopyTitle": { "message": "點擊複製 Issue 編號" },

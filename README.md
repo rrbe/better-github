@@ -151,6 +151,7 @@ A few small features have little impact on the page experience. To avoid adding 
 - Copy PR/Issue numbers
 - Hover over an issue’s comment count to preview the latest reply and open its permalink.
 - Files changed and review previews show the shortest distinguishing path for files with the same name.
+- Select lines in a file and choose **Copy path with line numbers** in the line menu to copy a location like `src/payment.ts:32-45`.
 
 ## Installation
 

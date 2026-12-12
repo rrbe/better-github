@@ -3,6 +3,7 @@ import { initLocale, setLocale, LOCALE_KEY, type LocalePref } from "./lib/i18n";
 import { injectActionFailures } from "./features/action-failure";
 import { injectPRBranchNames } from "./features/pr-branch-names";
 import { injectIssueCommentPreviews } from "./features/issue-comment-preview";
+import { setupFileLocationCopy } from "./features/copy-file-location";
 import { injectNumberCopy } from "./features/number-copy";
 import {
   cleanupPRConflictIndicator,
@@ -240,4 +241,5 @@ onPageReady(async () => {
   }
 });
 
+setupFileLocationCopy();
 startNavigation();
