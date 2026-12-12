@@ -4,7 +4,16 @@ import { getRepoInfo, isIssueOrPRListPage, isPRListPage } from "../lib/page-dete
 import { collectIssueRows } from "../lib/pr-list-dom";
 import { isReactReady } from "../lib/react-ready";
 
-const attached = new WeakSet<Element>();
+const attached = new WeakMap<Element, () => void>();
+
+export function cleanupIssueCommentPreviews(): void {
+  for (const icon of document.querySelectorAll(".octicon-comment")) {
+    const counter = icon.parentElement;
+    if (!counter) continue;
+    attached.get(counter)?.();
+    attached.delete(counter);
+  }
+}
 
 export function injectIssueCommentPreviews(): void {
   if (!isIssueOrPRListPage() || isPRListPage()) return;
@@ -15,8 +24,7 @@ export function injectIssueCommentPreviews(): void {
     const icon = row.querySelector(".octicon-comment");
     const counter = icon?.parentElement;
     if (!icon || !counter || attached.has(counter)) continue;
-    attached.add(counter);
-    attachHoverPreview(counter, async () => {
+    const detach = attachHoverPreview(counter, async () => {
       const label = icon.getAttribute("aria-label") ?? counter.innerText;
       const count = Number(label.replace(/\D/g, ""));
       if (!count) return [];
@@ -32,5 +40,6 @@ export function injectIssueCommentPreviews(): void {
       link.append(author, text);
       return [link];
     });
+    attached.set(counter, detach);
   }
 }

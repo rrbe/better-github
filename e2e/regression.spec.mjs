@@ -403,6 +403,13 @@ test("requests only the latest issue comment on hover", async ({ page, context }
   await expect(reply).toHaveAttribute("href", url);
   await reply.hover();
   expect(requests).toEqual([`https://api.github.com/repos${repo}/issues/7/comments?per_page=1&page=31`]);
+  await setFeature(context, "feature-issue-comment-preview", false);
+  await expect(page.locator(".better-github-list-popover")).toHaveCount(0, promptly);
+  await expect(page.locator(".octicon-comment")).toBeVisible();
+  await setFeature(context, "feature-issue-comment-preview", true);
+  await page.locator(".octicon-comment").hover();
+  await expect(reply).toBeVisible(promptly);
+  expect(requests).toHaveLength(1);
 });
 
 test("disambiguates file and conversation paths with directory totals disabled", async ({

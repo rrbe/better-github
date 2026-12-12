@@ -54,13 +54,13 @@ export function createListPopover(host: HTMLElement, onClose: () => void) {
     window.addEventListener("resize", hide);
   }
 
-  return { body, show, hide };
+  return { popup, body, show, hide };
 }
 
 export function attachHoverPreview(host: HTMLElement, load: () => Promise<Node[]>) {
   let open = false;
   let timer: ReturnType<typeof setTimeout>;
-  const { body, show, hide } = createListPopover(host, () => {
+  const { popup, body, show, hide } = createListPopover(host, () => {
     open = false;
   });
 
@@ -83,12 +83,22 @@ export function attachHoverPreview(host: HTMLElement, load: () => Promise<Node[]
     }, 300);
   }
 
-  host.addEventListener("mouseenter", schedulePreview);
-  // A hydrated issue row can replace the counter under a stationary pointer.
-  if (host.matches(":hover")) schedulePreview();
-  host.addEventListener("mouseleave", () => {
+  function scheduleHide() {
     clearTimeout(timer);
     // Let the pointer cross the gap to the links inside the preview.
     timer = setTimeout(hide, 200);
-  });
+  }
+
+  host.addEventListener("mouseenter", schedulePreview);
+  host.addEventListener("mouseleave", scheduleHide);
+  // A hydrated issue row can replace the counter under a stationary pointer.
+  if (host.matches(":hover")) schedulePreview();
+
+  return () => {
+    clearTimeout(timer);
+    host.removeEventListener("mouseenter", schedulePreview);
+    host.removeEventListener("mouseleave", scheduleHide);
+    hide();
+    popup.remove();
+  };
 }

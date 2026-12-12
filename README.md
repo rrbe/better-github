@@ -65,6 +65,8 @@ Better GitHub is a Chrome extension that enhances the GitHub experience. Inspire
       <img src="docs/screenshots/pr-commit-diff-stats.png" alt="PR Diff Stats" width="430" />
    </details>
 
+- **Latest Issue Reply** — Hover over an issue’s comment count to preview the latest reply and open its permalink.
+
 - **PR Label Position** — Move labels to the front of PR titles for better visibility and scanning.
 
    <details>
@@ -149,7 +151,6 @@ A few small features have little impact on the page experience. To avoid adding 
 
 - Recent Commit Message Color
 - Copy PR/Issue numbers
-- Hover over an issue’s comment count to preview the latest reply and open its permalink.
 - Files changed and review previews show the shortest distinguishing path for files with the same name.
 - Select lines in a file and choose **Copy path with line numbers** in the line menu to copy a location like `src/payment.ts:32-45`.
 

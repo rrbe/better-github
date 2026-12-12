@@ -47,6 +47,10 @@
   "featDefaultSortDesc": {
     "message": "Sort PR and issue lists by recently updated instead of creation time."
   },
+  "featIssueCommentPreviewName": { "message": "Latest Issue Reply" },
+  "featIssueCommentPreviewDesc": {
+    "message": "Hover over an issue’s comment count to preview the latest reply."
+  },
   "featPrBranchNamesName": { "message": "PR Branch Names" },
   "featPrBranchNamesDesc": {
     "message": "Show the source branch and any non-default target. Click a branch to copy its name."

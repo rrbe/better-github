@@ -25,6 +25,7 @@ interface StoredSettings {
 }
 
 const FEATURE_KEYS = [
+  "feature-issue-comment-preview",
   "feature-pr-branch-names",
   "feature-pr-conflict-indicator",
   "feature-pr-review-status",

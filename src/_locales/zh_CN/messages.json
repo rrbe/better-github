@@ -47,6 +47,10 @@
   "featDefaultSortDesc": {
     "message": "PR 和 Issue 列表按最近更新排序，而非创建时间。"
   },
+  "featIssueCommentPreviewName": { "message": "Issue 最新回复预览" },
+  "featIssueCommentPreviewDesc": {
+    "message": "悬停 Issue 评论数可预览最新回复，点击预览直达该评论。"
+  },
   "featPrBranchNamesName": { "message": "PR 分支名" },
   "featPrBranchNamesDesc": {
     "message": "显示源分支，合入非默认分支时同时显示目标分支。点击分支名即可复制。"

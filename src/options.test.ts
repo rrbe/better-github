@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const FEATURE_KEYS = [
+  "feature-issue-comment-preview",
   "feature-pr-branch-names",
   "feature-pr-conflict-indicator",
   "feature-pr-review-status",

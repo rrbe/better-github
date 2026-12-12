@@ -65,6 +65,8 @@ Better GitHub 是一个增强 GitHub 使用体验的 Chrome 插件，灵感源�
       <img src="docs/screenshots/pr-commit-diff-stats.png" alt="PR Diff 统计" width="430" />
    </details>
 
+- **Issue 最新回复预览** — 悬停 Issue 的评论数可预览最新回复，点击预览直达对应评论。
+
 - **PR Label 前置** — 将 PR 标签移到标题前方，提升可读性和浏览效率。
 
    <details>
@@ -149,7 +151,6 @@ Better GitHub 是一个增强 GitHub 使用体验的 Chrome 插件，灵感源�
 
 - 最近提交 Commit Message 颜色
 - PR/Issue number copy
-- 悬停 Issue 的评论数可预览最新回复，点击预览直达对应评论。
 - Files changed 文件树和讨论预览中，同名文件会显示能区分它们的最短路径。
 - 在文件中选中行号，点击行号旁的 **… → 复制路径和行号**，即可复制 `src/payment.ts:32-45` 这样的代码位置。
 
