@@ -368,3 +368,28 @@ test("copying either branch keeps the diff stats in place", async ({ page, conte
     expect(await stats.boundingBox()).toEqual(before);
   }
 });
+
+test("requests only the latest issue comment on hover", async ({ page, context }) => {
+  const requests = [];
+  const url = `https://github.com${repo}/issues/7#issuecomment-31`;
+  await context.route("https://api.github.com/**/comments?*", (route) => {
+    requests.push(route.request().url());
+    return route.fulfill({
+      json: [{ user: { login: "lee" }, body_text: "Fixed in #8", html_url: url }],
+    });
+  });
+  await openFixture(
+    page,
+    "issues?q=is%3Aissue+sort%3Aupdated-desc",
+    `${nav}<ul><li><h4><a href="${repo}/issues/7">Issue title</a></h4>
+      <div><svg class="octicon-comment" aria-label="31 comments"></svg>31</div>
+    </li></ul>`,
+  );
+  await expect(page.locator(releases)).toBeVisible();
+  expect(requests).toEqual([]);
+  await page.locator(".octicon-comment").hover();
+  const reply = page.getByRole("link", { name: /@lee.*Fixed in #8/ });
+  await expect(reply).toHaveAttribute("href", url);
+  await reply.hover();
+  expect(requests).toEqual([`https://api.github.com/repos${repo}/issues/7/comments?per_page=1&page=31`]);
+});

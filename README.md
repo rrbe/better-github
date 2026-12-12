@@ -149,6 +149,7 @@ A few small features have little impact on the page experience. To avoid adding 
 
 - Recent Commit Message Color
 - Copy PR/Issue numbers
+- Hover over an issue’s comment count to preview the latest reply and open its permalink.
 
 ## Installation
 

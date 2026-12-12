@@ -2,6 +2,7 @@ import { onPageReady, startNavigation } from "./lib/navigation";
 import { initLocale, setLocale, LOCALE_KEY, type LocalePref } from "./lib/i18n";
 import { injectActionFailures } from "./features/action-failure";
 import { injectPRBranchNames } from "./features/pr-branch-names";
+import { injectIssueCommentPreviews } from "./features/issue-comment-preview";
 import { injectNumberCopy } from "./features/number-copy";
 import {
   cleanupPRConflictIndicator,
@@ -223,6 +224,7 @@ onPageReady(async () => {
   // Always-on features
   injectFileAgeColor();
   injectNumberCopy();
+  injectIssueCommentPreviews();
   injectActionFailures();
 
   // Reserve row height with skeleton placeholders before any async fetch starts

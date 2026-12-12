@@ -1,26 +1,9 @@
-import { getRepoInfo, isIssueOrPRListPage, isPRListPage, type RepoInfo } from "../lib/page-detect";
-import { collectPRRows, ISSUE_TITLE_SELECTOR } from "../lib/pr-list-dom";
+import { getRepoInfo, isIssueOrPRListPage, isPRListPage } from "../lib/page-detect";
+import { collectIssueRows, collectPRRows } from "../lib/pr-list-dom";
 import { isReactReady } from "../lib/react-ready";
 import { t } from "../lib/i18n";
 
 const COPY_CLASS = "better-github-number-copy";
-
-function collectIssueRows({ owner, repo }: RepoInfo): Map<number, Element> {
-  const rows = new Map<number, Element>();
-  const issuePath = `/${owner}/${repo}/issues/`.toLowerCase();
-  for (const title of document.querySelectorAll<HTMLAnchorElement>(
-    `${ISSUE_TITLE_SELECTOR}, [id^="issue_"]:not([id$="_link"]) a[id$="_link"]`,
-  )) {
-    if (title.origin !== location.origin || !title.pathname.toLowerCase().startsWith(issuePath))
-      continue;
-    const suffix = title.pathname.slice(issuePath.length);
-    if (!/^\d+\/?$/.test(suffix)) continue;
-    const row =
-      title.closest("li") ?? title.parentElement?.closest('[id^="issue_"]:not([id$="_link"])');
-    if (row) rows.set(Number(suffix.replace(/\/$/, "")), row);
-  }
-  return rows;
-}
 
 export function injectNumberCopy(): void {
   if (!isIssueOrPRListPage()) return;

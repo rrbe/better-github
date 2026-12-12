@@ -1,3 +1,5 @@
+import type { RepoInfo } from "./page-detect";
+
 // The repository dashboard preview renders a pull-requests React app. Detect
 // the rendered DOM, since client-env feature flags can outlive SPA navigation.
 export const PR_DASHBOARD_SELECTOR = 'react-app:is([app-name="pull-requests"], [app-name="repo"])';
@@ -17,6 +19,23 @@ export function getPRRowNumber(row: Element): number | null {
   const title = row.querySelector<HTMLAnchorElement>(PR_TITLE_SELECTOR);
   const match = title?.pathname.match(/^\/[^/]+\/[^/]+\/pull\/(\d+)\/?$/);
   return match ? Number(match[1]) : null;
+}
+
+export function collectIssueRows({ owner, repo }: RepoInfo): Map<number, Element> {
+  const rows = new Map<number, Element>();
+  const issuePath = `/${owner}/${repo}/issues/`.toLowerCase();
+  for (const title of document.querySelectorAll<HTMLAnchorElement>(
+    `${ISSUE_TITLE_SELECTOR}, [id^="issue_"]:not([id$="_link"]) a[id$="_link"]`,
+  )) {
+    if (title.origin !== location.origin || !title.pathname.toLowerCase().startsWith(issuePath))
+      continue;
+    const suffix = title.pathname.slice(issuePath.length);
+    if (!/^\d+\/?$/.test(suffix)) continue;
+    const row =
+      title.closest("li") ?? title.parentElement?.closest('[id^="issue_"]:not([id$="_link"])');
+    if (row) rows.set(Number(suffix.replace(/\/$/, "")), row);
+  }
+  return rows;
 }
 
 export function collectPRRows(owner: string, repo: string): Map<number, Element> {

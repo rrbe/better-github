@@ -64,7 +64,7 @@ export function attachHoverPreview(host: HTMLElement, load: () => Promise<Node[]
     open = false;
   });
 
-  host.addEventListener("mouseenter", () => {
+  function schedulePreview() {
     clearTimeout(timer);
     if (open) return;
     timer = setTimeout(async () => {
@@ -81,7 +81,11 @@ export function attachHoverPreview(host: HTMLElement, load: () => Promise<Node[]
         body.textContent = t("failedToLoad");
       }
     }, 300);
-  });
+  }
+
+  host.addEventListener("mouseenter", schedulePreview);
+  // A hydrated issue row can replace the counter under a stationary pointer.
+  if (host.matches(":hover")) schedulePreview();
   host.addEventListener("mouseleave", () => {
     clearTimeout(timer);
     // Let the pointer cross the gap to the links inside the preview.

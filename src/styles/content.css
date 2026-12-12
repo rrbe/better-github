@@ -1082,3 +1082,26 @@ file-tree button > .better-github-file-tree-diff-stats {
   background: var(--bgColor-muted, var(--color-canvas-subtle, #f6f8fa));
   animation: bg-wfs-skeleton-pulse 1.5s ease-in-out infinite;
 }
+
+.better-github-issue-comment {
+  display: block;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fgColor-default, #1f2328);
+}
+
+.better-github-issue-comment:hover {
+  text-decoration: none;
+  background-color: var(--bgColor-muted, #f6f8fa);
+}
+
+.better-github-issue-comment > div {
+  display: -webkit-box;
+  margin-top: 4px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
