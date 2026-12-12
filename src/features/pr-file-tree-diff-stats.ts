@@ -16,7 +16,8 @@ let frame: number | null = null;
 let summary: {
   view: string;
   source: Node | null;
-  requested: boolean;
+  pending: boolean;
+  attempts: number;
   totals: Map<string, DiffStats> | null;
 } | null = null;
 
@@ -50,7 +51,7 @@ function readDirectoryTotals(tree: Element): Map<string, DiffStats> | null {
   const state =
     summary?.view === currentView
       ? summary
-      : { view: currentView, source: null, requested: false, totals: null };
+      : { view: currentView, source: null, pending: false, attempts: 0, totals: null };
   summary = state;
   const source =
     app?.getAttribute("initial-path") === currentView
@@ -61,9 +62,12 @@ function readDirectoryTotals(tree: Element): Map<string, DiffStats> | null {
     const entries = parsePRFileDiffSummaries(source.textContent);
     if (entries) state.totals = totalByDirectory(entries);
   }
-  if (!state.totals && !state.requested) {
-    state.requested = true;
+  // Let the next tree update or navigation poll retry a failed request once.
+  if (!state.totals && !state.pending && state.attempts < 2) {
+    state.pending = true;
+    state.attempts++;
     void fetchPRFileDiffSummaries(currentView).then((entries) => {
+      state.pending = false;
       if (
         !entries ||
         summary !== state ||
