@@ -27,6 +27,11 @@ async function hydrate(root, html) {
   }, html);
 }
 
+async function setFeature(context, key, enabled) {
+  const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
+  await worker.evaluate(([key, enabled]) => chrome.storage.local.set({ [key]: enabled }), [key, enabled]);
+}
+
 test("loads successive Feed pages and applies the auto-load toggle immediately", async ({
   page,
   context,
@@ -347,6 +352,12 @@ test("links to the failed step only when a failed run scrolls into view", async 
     "href", `${repo}/actions/runs/185/job/141#step:10:1`,
   );
   expect(requests).toEqual([`/repos${repo}/actions/runs/185/jobs`]);
+  const step = page.getByRole("link", { name: "test → Test the current GitHub UI" });
+  await setFeature(context, "feature-action-failure", false);
+  await expect(step).toHaveCount(0, promptly);
+  await setFeature(context, "feature-action-failure", true);
+  await expect(step).toBeVisible(promptly);
+  expect(requests).toHaveLength(1);
 });
 
 test("copying either branch keeps the diff stats in place", async ({ page, context }) => {

@@ -5,11 +5,19 @@ import { isReactReady } from "../lib/react-ready";
 
 const FAILURE = "better-github-action-failure";
 let observer: IntersectionObserver | null = null;
-const observed = new WeakMap<Element, string>();
+let observed = new WeakMap<Element, string>();
+
+export function cleanupActionFailures(): void {
+  if (!observer) return;
+  observer.disconnect();
+  observer = null;
+  observed = new WeakMap();
+}
 
 async function showFailure(row: Element, owner: string, repo: string, runId: string) {
+  const current = observer;
   const failure = await fetchActionFailure(owner, repo, runId);
-  if (!failure || !row.isConnected || observed.get(row) !== runId) return;
+  if (!failure || current !== observer || !row.isConnected || observed.get(row) !== runId) return;
   const link = document.createElement("a");
   link.className = FAILURE;
   link.href = `/${owner}/${repo}/actions/runs/${runId}/job/${failure.jobId}#step:${failure.number}:1`;
@@ -19,8 +27,7 @@ async function showFailure(row: Element, owner: string, repo: string, runId: str
 
 export function injectActionFailures(): void {
   if (!/^\/[^/]+\/[^/]+\/actions(?:\/workflows\/[^/]+)?\/?$/.test(location.pathname)) {
-    observer?.disconnect();
-    observer = null;
+    cleanupActionFailures();
     return;
   }
 

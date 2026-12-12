@@ -1,6 +1,6 @@
 import { onPageReady, startNavigation } from "./lib/navigation";
 import { initLocale, setLocale, LOCALE_KEY, type LocalePref } from "./lib/i18n";
-import { injectActionFailures } from "./features/action-failure";
+import { cleanupActionFailures, injectActionFailures } from "./features/action-failure";
 import { injectPRBranchNames } from "./features/pr-branch-names";
 import { injectIssueCommentPreviews } from "./features/issue-comment-preview";
 import { setupFileLocationCopy } from "./features/copy-file-location";
@@ -43,6 +43,7 @@ const FEATURE_KEYS = [
   "feature-pr-review-status",
   "feature-pr-diff-stats",
   "feature-pr-file-tree-diff-stats",
+  "feature-action-failure",
   "feature-release-tab",
   "feature-release-downloads-count",
   "feature-pr-label-position",
@@ -61,6 +62,7 @@ type FeatureKey = (typeof FEATURE_KEYS)[number];
 
 // CSS classes used by each feature's injected elements
 const FEATURE_CLASSES: Record<FeatureKey, string[]> = {
+  "feature-action-failure": ["better-github-action-failure"],
   "feature-pr-file-tree-diff-stats": ["better-github-file-tree-diff-stats"],
   "feature-pr-branch-names": ["better-github-branch-badge", "bg-skeleton-pill--branch"],
   "feature-pr-conflict-indicator": ["better-github-conflict-indicator"],
@@ -84,6 +86,7 @@ const FEATURE_CLASSES: Record<FeatureKey, string[]> = {
 // DOM run a cleanup hook on disable, before removeFeatureElements() strips their
 // elements by class.
 const FEATURE_CLEANUPS: Partial<Record<FeatureKey, () => void>> = {
+  "feature-action-failure": cleanupActionFailures,
   "feature-pr-file-tree-diff-stats": cleanupPRFileTreeDiffStats,
   "feature-pr-conflict-indicator": cleanupPRConflictIndicator,
   "feature-pr-label-position": cleanupPRLabelPosition,
@@ -133,6 +136,9 @@ export function removeFeatureElements(key: FeatureKey): void {
 
 function injectFeature(key: FeatureKey): void {
   switch (key) {
+    case "feature-action-failure":
+      injectActionFailures();
+      break;
     case "feature-pr-file-tree-diff-stats":
       injectPRFileTreeDiffStats();
       break;
@@ -226,7 +232,6 @@ onPageReady(async () => {
   injectFileAgeColor();
   injectNumberCopy();
   injectIssueCommentPreviews();
-  injectActionFailures();
 
   // Reserve row height with skeleton placeholders before any async fetch starts
   // — avoids layout-shift "flash" when real badges arrive.

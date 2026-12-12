@@ -131,6 +131,10 @@
   "featCommitDiffStatsDesc": {
     "message": "在 Commits 清單頁顯示新增、刪除行數和檔案數（如 +223 −114 · 5 files）。需要權杖。"
   },
+  "featActionFailureName": { "message": "Actions 失敗步驟" },
+  "featActionFailureDesc": {
+    "message": "在 Actions 清單中顯示首個失敗步驟，點擊直達對應日誌。"
+  },
   "featReleaseTabName": { "message": "Releases 分頁" },
   "featReleaseTabDesc": {
     "message": "在儲存庫導覽列新增一個 Releases 分頁，方便快速存取。"
