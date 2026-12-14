@@ -551,6 +551,18 @@
       <ul class="feature-list">
         <li class="feature-item">
           <div class="feature-info">
+            <div class="feature-name" data-i18n="featBetterTopReposName">Better Top Repositories</div>
+            <div class="feature-desc" data-i18n="featBetterTopReposDesc">
+              Auto-expand the "Top repositories" list and pin your favorite repos to the top.
+            </div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="feature-better-top-repos" checked />
+            <span class="slider"></span>
+          </label>
+        </li>
+        <li class="feature-item">
+          <div class="feature-info">
             <div class="feature-name" data-i18n="featTrendingLinkName">Trending Link</div>
             <div class="feature-desc" data-i18n="featTrendingLinkDesc">
               Add a Trending shortcut below Feed in the home sidebar.
@@ -595,11 +607,23 @@
           <div class="feature-info">
             <div class="feature-name" data-i18n="featPrBranchNamesName">PR Branch Names</div>
             <div class="feature-desc" data-i18n="featPrBranchNamesDesc">
-              Display source branch name next to each PR title. Click the badge to copy.
+              Show the source branch on the PR list. Click to copy its name.
             </div>
           </div>
           <label class="toggle">
             <input type="checkbox" id="feature-pr-branch-names" checked />
+            <span class="slider"></span>
+          </label>
+        </li>
+        <li class="feature-item">
+          <div class="feature-info">
+            <div class="feature-name" id="pr-base-branch-names" data-i18n="featPrBaseBranchNamesName">PR Base Branch Names</div>
+            <div class="feature-desc" data-i18n="featPrBaseBranchNamesDesc">
+              Show the target next to the source when it differs from the default branch. Requires PR Branch Names.
+            </div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="feature-pr-base-branch-names" aria-labelledby="pr-base-branch-names" />
             <span class="slider"></span>
           </label>
         </li>
@@ -634,8 +658,8 @@
           <div class="feature-info">
             <div class="feature-name" data-i18n="featPrDiffStatsName">PR Diff Stats</div>
             <div class="feature-desc" data-i18n="featPrDiffStatsDesc">
-              Show additions, deletions, and file count (e.g. +223 −114 · 5 files) on the PR list.
-              Requires a token.
+              Show additions, deletions, and file count on the PR list.
+              Hover to preview up to 8 changed files. Requires a token.
             </div>
           </div>
           <label class="toggle">
@@ -661,6 +685,20 @@
     <details class="feature-group">
       <summary data-i18n="groupPRDetails">PR details</summary>
       <ul class="feature-list">
+        <li class="feature-item">
+          <div class="feature-info">
+            <div class="feature-name" id="pr-release-name" data-i18n="featPrReleaseName">
+              First PR Release
+            </div>
+            <div class="feature-desc" data-i18n="featPrReleaseDesc">
+              Show the first stable release that includes the merged PR. Click the version to open the release.
+            </div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="feature-pr-release" aria-labelledby="pr-release-name" checked />
+            <span class="slider"></span>
+          </label>
+        </li>
         <li class="feature-item">
           <div class="feature-info">
             <div class="feature-name" data-i18n="featPrFileTreeDiffStatsName">
@@ -749,6 +787,20 @@
           </div>
           <label class="toggle">
             <input type="checkbox" id="feature-actions-in-progress-count" checked />
+            <span class="slider"></span>
+          </label>
+        </li>
+        <li class="feature-item">
+          <div class="feature-info">
+            <div class="feature-name" id="action-failure-name" data-i18n="featActionFailureName">
+              Failed Workflow Steps
+            </div>
+            <div class="feature-desc" data-i18n="featActionFailureDesc">
+              Link failed workflow runs to the first failed step in the job log.
+            </div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="feature-action-failure" aria-labelledby="action-failure-name" checked />
             <span class="slider"></span>
           </label>
         </li>

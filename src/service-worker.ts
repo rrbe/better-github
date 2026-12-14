@@ -1,7 +1,9 @@
 import type {
   ServiceWorkerRequest,
+  ActionFailure,
   ServiceWorkerResponse,
   PRBranchInfo,
+  PRMerge,
   PRConflictStatus,
   PRReviewStatus,
   ReviewThreadDetail,
@@ -16,6 +18,7 @@ import type {
   ReleaseAssetDownload,
   ContributorInfo,
 } from "./lib/messages";
+import { parsePRFileDiffSummaries, type PRFileDiffSummary } from "./lib/pr-file-diff-summaries";
 
 const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 const LIVE_COUNT_CACHE_TTL = 60 * 1000; // 1 minute
@@ -84,6 +87,66 @@ function restHeaders(
   return headers;
 }
 
+interface WorkflowJob {
+  id: number;
+  name: string;
+  conclusion: string;
+  steps: { number: number; name: string; conclusion: string }[];
+}
+
+// Show one actionable link per run, even when a whole build matrix fails.
+async function fetchActionFailure(owner: string, repo: string, runId: string): Promise<ActionFailure | null> {
+  return cachedFetch(`cache:action-failure:${owner}/${repo}:${runId}`, async () => {
+    const headers = restHeaders(await getToken());
+    const url = `https://api.github.com/repos/${owner}/${repo}/actions/runs/${runId}/jobs`;
+    for (let page = 1; ; page++) {
+      const response = await fetch(`${url}?page=${page}`, { headers });
+      if (!response.ok) throw new Error(`Workflow jobs request returned ${response.status}`);
+      const { jobs }: { jobs: WorkflowJob[] } = await response.json();
+      for (const job of jobs) {
+        if (job.conclusion !== "failure") continue;
+        const step = job.steps?.find((s) => s.conclusion === "failure");
+        if (step) return { jobId: job.id, job: job.name, step: step.name, number: step.number };
+      }
+      if (!response.headers.get("link")?.includes('rel="next"')) return null;
+    }
+  });
+}
+
+async function fetchPRFileDiffSummaries(view: string): Promise<PRFileDiffSummary[]> {
+  const url = new URL(view, "https://github.com");
+  if (
+    url.origin !== "https://github.com" ||
+    !/^\/[^/]+\/[^/]+\/pull\/\d+\/(changes|files)(\/.*)?$/.test(url.pathname)
+  ) {
+    throw new Error("Invalid PR changes route");
+  }
+
+  return cachedFetch(`cache:pr-file-diff-summaries:${url.pathname}${url.search}`, async () => {
+    const response = await fetch(url, {
+      credentials: "include",
+      headers: { Accept: "application/json" },
+      redirect: "error",
+    });
+    if (!response.ok) throw new Error(`PR changes request returned ${response.status}`);
+    const summaries = parsePRFileDiffSummaries(await response.text());
+    if (!summaries) throw new Error("Missing PR file diff summaries");
+    return summaries;
+  });
+}
+
+function branchInfo(number: number, headRef: string, baseRef: string, defaultRef?: string): PRBranchInfo {
+  return defaultRef && baseRef !== defaultRef ? { number, headRef, baseRef } : { number, headRef };
+}
+
+function restBranchInfo(pr: {
+  number: number;
+  head: { ref: string };
+  base: { ref: string; repo: { default_branch: string } };
+}): PRBranchInfo {
+  return branchInfo(pr.number, pr.head.ref, pr.base.ref, pr.base.repo.default_branch);
+}
+
 async function fetchPRBranches(
   owner: string,
   repo: string,
@@ -105,9 +168,15 @@ async function fetchPRBranches(
       aliasFor: (number) => `pr_${number}`,
       buildNodeQuery: (number) => `pullRequest(number: ${number}) {
         headRefName
+        baseRefName
+        baseRepository { defaultBranchRef { name } }
       }`,
-      parseNode: (number, pr) =>
-        typeof pr.headRefName === "string" ? { number, headRef: pr.headRefName } : null,
+      parseNode: (number, pr) => {
+        const base = pr.baseRepository as { defaultBranchRef: { name: string } | null };
+        return typeof pr.headRefName === "string"
+          ? branchInfo(number, pr.headRefName, pr.baseRefName as string, base.defaultBranchRef?.name)
+          : null;
+      },
     });
   }
 
@@ -123,11 +192,8 @@ async function fetchPRBranches(
       return [];
     }
 
-    const pulls: Array<{ number: number; head: { ref: string } }> = await response.json();
-    return pulls.map((pr) => ({
-      number: pr.number,
-      headRef: pr.head.ref,
-    }));
+    const pulls = await response.json();
+    return pulls.map(restBranchInfo);
   });
 
   const missing = requested.filter(
@@ -144,8 +210,7 @@ async function fetchPRBranches(
           console.error(`[Better GitHub] API error: ${response.status} ${response.statusText}`);
           return [];
         }
-        const pull = (await response.json()) as { number: number; head: { ref: string } };
-        return [{ number: pull.number, headRef: pull.head.ref }];
+        return [restBranchInfo(await response.json())];
       }),
     ),
   );
@@ -312,11 +377,15 @@ async function fetchPRReviewThreadDetails(
           line
           originalLine
           comments(first: 1) {
+            totalCount
             nodes {
               author { login }
               bodyText
               url
             }
+          }
+          latestReply: comments(last: 1) {
+            nodes { author { login } bodyText }
           }
         }
       }
@@ -330,7 +399,11 @@ async function fetchPRReviewThreadDetails(
           line: number | null;
           originalLine: number | null;
           comments: {
+            totalCount: number;
             nodes: Array<{ author: { login: string } | null; bodyText: string; url: string }>;
+          };
+          latestReply: {
+            nodes: Array<{ author: { login: string } | null; bodyText: string }>;
           };
         }>;
       };
@@ -338,6 +411,7 @@ async function fetchPRReviewThreadDetails(
         .filter((t) => !t.isResolved)
         .map((t) => {
           const first = t.comments?.nodes?.[0];
+          const reply = t.comments?.totalCount > 1 ? t.latestReply.nodes[0] : null;
           return {
             path: t.path ?? "",
             // Outdated threads carry their position in `originalLine`, not `line`.
@@ -346,11 +420,32 @@ async function fetchPRReviewThreadDetails(
             author: first?.author?.login ?? "",
             snippet: first?.bodyText ?? "",
             url: first?.url ?? "",
+            latestReply: reply
+              ? { author: reply.author?.login ?? "", snippet: reply.bodyText }
+              : undefined,
           };
         });
     },
   });
   return batched[0] ?? [];
+}
+
+// A list preview only needs the first few file summaries, never full patches.
+async function fetchPRFilePreview(owner: string, repo: string, prNumber: number) {
+  const [files] = await fetchGraphQLBatch<number, PRFileDiffSummary[]>({
+    cachePrefix: "pr-file-preview",
+    owner,
+    repo,
+    keys: [prNumber],
+    aliasFor: (n) => `pr_${n}`,
+    buildNodeQuery: (n) => `pullRequest(number: ${n}) {
+      files(first: 8) {
+        nodes { path linesAdded: additions linesDeleted: deletions }
+      }
+    }`,
+    parseNode: (_n, pr) => (pr.files as { nodes: PRFileDiffSummary[] } | null)?.nodes ?? null,
+  });
+  return files ?? [];
 }
 
 async function fetchPRDiffStats(
@@ -770,6 +865,110 @@ async function fetchActionsInProgressCount(owner: string, repo: string): Promise
   );
 }
 
+interface ReleaseSummary {
+  tag_name: string;
+  draft: boolean;
+  prerelease: boolean;
+  published_at: string | null;
+}
+
+// Keep release notes and asset lists out of the session cache. Several PRs in
+// the same repository often land on the same release page.
+function fetchReleasePage(repository: string, page: number, headers: Record<string, string>) {
+  return cachedFetch(`cache:release-page:${repository}:${page}`, async () => {
+    const response = await fetch(
+      `https://api.github.com/repos/${repository}/releases?per_page=10&page=${page}`,
+      { headers },
+    );
+    if (!response.ok) throw new Error(`Release list returned ${response.status}`);
+    const releases: ReleaseSummary[] = await response.json();
+    const published = [];
+    for (const release of releases) {
+      if (release.draft || !release.published_at) continue;
+      published.push({
+        tag: release.tag_name,
+        time: Date.parse(release.published_at),
+        prerelease: release.prerelease,
+      });
+    }
+    published.sort((a, b) => a.time - b.time);
+    const last = parseLastPage(response.headers.get("Link") ?? "") ?? page;
+    return { published, last };
+  });
+}
+
+async function fetchContainingTags(repository: string, sha: string) {
+  const response = await fetch(`https://github.com/${repository}/branch_commits/${sha}`, {
+    credentials: "include",
+    headers: { "X-Requested-With": "XMLHttpRequest" },
+  });
+  if (!response.ok) throw new Error(`Commit tags returned ${response.status}`);
+  const links = (await response.text()).matchAll(/href="[^"]*?\/releases\/tag\/([^"]+)"/g);
+  return new Set(Array.from(links, (link) => decodeURIComponent(link[1])));
+}
+
+async function fetchPRRelease(owner: string, repo: string, prNumber: number, merge?: PRMerge) {
+  const repository = `${owner}/${repo}`;
+  const api = `https://api.github.com/repos/${repository}`;
+  return cachedFetch(`cache:pr-release:${repository}:${prNumber}`, async () => {
+    const headers = restHeaders(await getToken());
+    // A client-side navigation can leave the previous PR's embedded data in place.
+    if (!merge) {
+      const response = await fetch(`${api}/pulls/${prNumber}`, { headers });
+      if (!response.ok) throw new Error(`Pull request returned ${response.status}`);
+      const pr = await response.json();
+      if (!pr.merged_at) return null;
+      merge = { sha: pr.merge_commit_sha, mergedAt: pr.merged_at };
+    }
+    const since = Date.parse(merge.mergedAt);
+    if (!Number.isFinite(since) || !/^[0-9a-f]{40}$/.test(merge.sha)) return null;
+
+    // Pages run newest first. Seek to the page containing the merge date
+    // instead of reading the whole history for an old PR.
+    let page = 1;
+    let { published, last } = await fetchReleasePage(repository, page, headers);
+    if (published[0]?.time < since) last = 1;
+    while (page < last) {
+      const middle = Math.ceil((page + last) / 2);
+      const candidate = await fetchReleasePage(repository, middle, headers);
+      const newest = candidate.published.at(-1);
+      if (!newest || newest.time >= since) {
+        page = middle;
+        published = candidate.published;
+      } else {
+        last = middle - 1;
+      }
+    }
+
+    // A maintenance release published after the merge may be on another
+    // branch. Compare the actual merge SHA to each candidate tag.
+    let comparisons = 0;
+    let containingTags: Set<string> | undefined;
+    for (;;) {
+      for (const { tag, time, prerelease } of published) {
+        if (time < since || prerelease) continue;
+        // Long-lived branches can have hundreds of unrelated releases. After
+        // the first few misses, check the remaining tags in one GitHub lookup.
+        if (comparisons === 3) {
+          containingTags ??= await fetchContainingTags(repository, merge.sha);
+          if (!containingTags.size) return null;
+          if (containingTags.has(tag)) return tag;
+          continue;
+        }
+        // GitHub only includes file patches on page 1. We need just the status.
+        const ref = `${merge.sha}...${encodeURIComponent(tag)}`;
+        comparisons++;
+        const response = await fetch(`${api}/compare/${ref}?per_page=1&page=2`, { headers });
+        if (!response.ok) throw new Error(`Release comparison returned ${response.status}`);
+        const { status } = await response.json();
+        if (status === "ahead" || status === "identical") return tag;
+      }
+      if (--page === 0) return null;
+      published = (await fetchReleasePage(repository, page, headers)).published;
+    }
+  });
+}
+
 async function fetchReleaseDownloads(
   owner: string,
   repo: string,
@@ -940,6 +1139,8 @@ async function handleMessage(
   request: ServiceWorkerRequest,
 ): Promise<ServiceWorkerResponse<unknown>> {
   switch (request.type) {
+    case "FETCH_ACTION_FAILURE":
+      return { ok: true, data: await fetchActionFailure(request.owner, request.repo, request.runId) };
     case "FETCH_PR_BRANCHES":
       return {
         ok: true,
@@ -965,6 +1166,15 @@ async function handleMessage(
         ok: true,
         data: await fetchPRDiffStats(request.owner, request.repo, request.prNumbers),
       };
+    case "FETCH_PR_FILE_PREVIEW":
+      return { ok: true, data: await fetchPRFilePreview(request.owner, request.repo, request.prNumber) };
+    case "FETCH_PR_RELEASE":
+      return {
+        ok: true,
+        data: await fetchPRRelease(request.owner, request.repo, request.prNumber, request.merge),
+      };
+    case "FETCH_PR_FILE_DIFF_SUMMARIES":
+      return { ok: true, data: await fetchPRFileDiffSummaries(request.view) };
     case "FETCH_COMMIT_DIFF_STATS":
       return {
         ok: true,

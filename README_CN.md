@@ -26,10 +26,10 @@ Better GitHub 是一个增强 GitHub 使用体验的 Chrome 插件，灵感源�
 
 - **Feed 自动加载** — 默认开启。在 `/feed` 页面滚动到接近底部时会自动加载更多动态。想手动加载时，可在**选项 → 首页**中关闭。
 
-- ~~**Better Top Repositories** — 自动展开侧边栏 "Top repositories" 列表，并支持将常用仓库置顶。适用于 Dashboard、Feed 页面和导航抽屉。~~ 在 GitHub 新版首页，点击侧边栏的 **Edit repositories** 即可选择要置顶的仓库。[GitHub 更新公告](https://github.blog/changelog/2026-11-20-pin-your-favorite-repositories-to-your-dashboard/)
+- **Better Top Repositories** — 自动展开侧边栏 "Top repositories" 列表，并支持将常用仓库置顶。适用于 Dashboard、Feed 页面和导航抽屉。
 
    <details>
-      <summary>原扩展功能截图</summary>
+      <summary>示例截图</summary>
       <img src="docs/screenshots/better-top-repositories.png" alt="Better Top Repositories" width="300" />
    </details>
 
@@ -42,7 +42,7 @@ Better GitHub 是一个增强 GitHub 使用体验的 Chrome 插件，灵感源�
       <img src="docs/screenshots/pr-issue-default-sort.png" alt="默认按更新时间排序" width="600" />
    </details>
 
-- **PR 分支名显示** — 在 PR 标题旁显示源分支名，点击即可复制。
+- **PR 分支名显示** — 默认显示源分支。开启「PR 目标分支名」后，合入非默认分支时同时显示目标分支。点击分支名即可复制。
 
    <details>
       <summary>示例截图</summary>
@@ -51,14 +51,14 @@ Better GitHub 是一个增强 GitHub 使用体验的 Chrome 插件，灵感源�
 
 - **PR 冲突标识** — 在存在合并冲突的 PR 列表项上显示警告。只读取状态，不会创建或修改仓库 Label。需要 token。
 
-- **PR Review 状态** — 在 PR 列表展示 review thread 的解决状态（已解决 / 未解决）。仅在 PR 存在 review thread 时显示，没有 review 评论的 PR 不会出现标记，draft PR 也不会。
+- **PR Review 状态** — 在 PR 列表展示 review thread 的解决状态（已解决 / 未解决）。仅在 PR 存在 review thread 时显示，没有 review 评论的 PR 不会出现标记，draft PR 也不会。点击未解决数量，可查看每条讨论的首条评论和最新回复。
 
    <details>
       <summary>示例截图</summary>
       <img src="docs/screenshots/pr-review-status.png" alt="PR Review 状态" width="430" />
    </details>
 
-- **PR Diff 统计** — 在 PR 列表的每一行展示新增行数、删除行数与变更文件数（例如 `+223 −114 · 5 files`）。需要 token。
+- **PR Diff 统计** — 在 PR 列表的每一行展示新增行数、删除行数与变更文件数（例如 `+223 −114 · 5 files`）。需要 token。悬停可预览前 8 个文件，点击文件名直达对应的 diff。
 
    <details>
       <summary>示例截图</summary>
@@ -73,6 +73,8 @@ Better GitHub 是一个增强 GitHub 使用体验的 Chrome 插件，灵感源�
    </details>
 
 ### PR 详情页
+
+- **PR 首次发布版本** — 在 PR 合并时间后显示首个包含该 PR 的正式版本，点击版本号直达对应的 GitHub Release。
 
 - **PR 快速 Approve** — 在 PR 详情页的 Reviewers 侧边栏添加"approve now"快捷按钮，快速通过 PR。需要 token。
 
@@ -97,6 +99,10 @@ Better GitHub 是一个增强 GitHub 使用体验的 Chrome 插件，灵感源�
       <summary>示例截图</summary>
       <img src="docs/screenshots/contributor-card.png" alt="贡献者背景卡" width="430" />
    </details>
+
+### Actions
+
+- **Actions 失败步骤** — 在失败的运行记录下显示首个失败步骤，点击直达对应日志。
 
 ### Commits
 
@@ -145,6 +151,7 @@ Better GitHub 是一个增强 GitHub 使用体验的 Chrome 插件，灵感源�
 
 - 最近提交 Commit Message 颜色
 - PR/Issue number copy
+- 在文件中选中行号，点击行号旁的 **… → 复制路径和行号**，即可复制 `src/payment.ts:32-45` 这样的代码位置。
 
 ## 安装
 

@@ -1,6 +1,8 @@
 import type {
   ServiceWorkerRequest,
+  ActionFailure,
   PRBranchInfo,
+  PRMerge,
   PRConflictStatus,
   PRReviewStatus,
   ReviewThreadDetail,
@@ -15,6 +17,7 @@ import type {
   ReleaseAssetDownload,
   ContributorInfo,
 } from "./messages";
+import type { PRFileDiffSummary } from "./pr-file-diff-summaries";
 
 function sendMessage<T>(request: ServiceWorkerRequest): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -74,6 +77,15 @@ export async function fetchContributorInfo(
     });
   } catch (err) {
     console.error("[Better GitHub] Failed to fetch contributor info:", err);
+    return null;
+  }
+}
+
+export async function fetchActionFailure(owner: string, repo: string, runId: string) {
+  try {
+    return await sendMessage<ActionFailure | null>({ type: "FETCH_ACTION_FAILURE", owner, repo, runId });
+  } catch (err) {
+    console.error("[Better GitHub] Failed to fetch workflow jobs:", err);
     return null;
   }
 }
@@ -171,6 +183,23 @@ export async function fetchPRDiffStats(
   }
 }
 
+export async function fetchPRFilePreview(
+  owner: string,
+  repo: string,
+  prNumber: number,
+): Promise<PRFileDiffSummary[]> {
+  return sendMessage<PRFileDiffSummary[]>({ type: "FETCH_PR_FILE_PREVIEW", owner, repo, prNumber });
+}
+
+export async function fetchPRFileDiffSummaries(view: string): Promise<PRFileDiffSummary[] | null> {
+  try {
+    return await sendMessage<PRFileDiffSummary[]>({ type: "FETCH_PR_FILE_DIFF_SUMMARIES", view });
+  } catch (err) {
+    console.error("[Better GitHub] Failed to fetch PR file diff summaries:", err);
+    return null;
+  }
+}
+
 export async function fetchCommitDiffStats(
   owner: string,
   repo: string,
@@ -265,6 +294,14 @@ export async function fetchForks(owner: string, repo: string): Promise<ForkInfo[
   } catch (err) {
     console.error("[Better GitHub] Failed to fetch forks:", err);
     return [];
+  }
+}
+
+export async function fetchPRRelease(owner: string, repo: string, prNumber: number, merge?: PRMerge) {
+  try {
+    return await sendMessage<string | null>({ type: "FETCH_PR_RELEASE", owner, repo, prNumber, merge });
+  } catch {
+    return null;
   }
 }
 

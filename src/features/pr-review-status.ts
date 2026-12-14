@@ -2,57 +2,23 @@ import { collectPRRows } from "../lib/pr-list-dom";
 import { isPRListPage, getRepoInfo } from "../lib/page-detect";
 import { fetchPRReviewStatuses, fetchReviewThreadDetails } from "../lib/github-api";
 import type { ReviewThreadDetail } from "../lib/messages";
+import { createListPopover } from "../lib/list-popover";
 import { insertInfoRowItem } from "../lib/info-row";
 // Aliased to `i18n` because this module already uses `t` as a thread loop var.
 import { t as i18n } from "../lib/i18n";
 
 const STATUS_CLASS = "better-github-review-status";
-const POPOVER_CLASS = "better-github-review-popover";
 const OPEN_CLASS = "better-github-review-popover-open";
 
 /** Cap the list so a PR with dozens of threads can't grow an unwieldy popover. */
 const MAX_POPOVER_ITEMS = 8;
 
-/** Collapse every open popover (used by the outside-click / Escape handlers). */
-function closeAllPopovers(): void {
-  for (const open of document.querySelectorAll(`.${OPEN_CLASS}`)) {
-    open.classList.remove(OPEN_CLASS);
-    open.setAttribute("aria-expanded", "false");
-  }
-}
-
-// A single pair of document-level listeners dismisses popovers on an outside
-// click or Escape — attached once, no matter how often the feature re-injects.
-let globalListenersAttached = false;
-function ensureGlobalListeners(): void {
-  if (globalListenersAttached) return;
-  globalListenersAttached = true;
-  // Badge clicks call stopPropagation, so this only fires for clicks elsewhere.
-  document.addEventListener("click", closeAllPopovers);
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeAllPopovers();
-  });
-}
-
-/**
- * Wire a badge to open/close its popover on click (and keyboard). `onOpen` runs
- * every time the popover transitions to open, so the caller can lazily load and
- * cache its contents (and retry after a failed load).
- */
-function makeBadgeInteractive(badge: HTMLElement, onOpen: () => void): void {
+function makeBadgeInteractive(badge: HTMLElement, toggle: () => void): void {
   badge.setAttribute("role", "button");
   badge.setAttribute("tabindex", "0");
   // "dialog" rather than "true"/"menu": the popover is a list of links, not a menu.
   badge.setAttribute("aria-haspopup", "dialog");
   badge.setAttribute("aria-expanded", "false");
-
-  const toggle = () => {
-    const willOpen = !badge.classList.contains(OPEN_CLASS);
-    closeAllPopovers();
-    badge.classList.toggle(OPEN_CLASS, willOpen);
-    badge.setAttribute("aria-expanded", String(willOpen));
-    if (willOpen) onOpen();
-  };
 
   // Only react to events on the badge itself; events bubbling up from inside the
   // popover (a thread row click, Enter on a focused link) are left to navigate.
@@ -69,8 +35,6 @@ function makeBadgeInteractive(badge: HTMLElement, onOpen: () => void): void {
       toggle();
     }
   });
-
-  ensureGlobalListeners();
 }
 
 /** Octicon `comment` (16px) — GitHub's own glyph for review conversations. */
@@ -86,41 +50,18 @@ function basename(path: string): string {
   return parts[parts.length - 1] || path;
 }
 
-/**
- * Empty popover shell: just the caret and the click-trap. Its body is filled in
- * later (loading message → thread rows, or an error message) so the actual
- * thread details can be fetched lazily on first open.
- */
-function createPopoverShell(): HTMLElement {
-  const popover = document.createElement("div");
-  popover.className = POPOVER_CLASS;
-
-  // Keep clicks inside the popover from reaching the document dismiss handler, so
-  // it stays open while a thread link navigates (and selecting text won't close it).
-  popover.addEventListener("click", (e) => e.stopPropagation());
-
-  // Upward caret pointing back at the badge — stays put across content swaps.
-  const caret = document.createElement("span");
-  caret.className = "better-github-review-popover-caret";
-  popover.appendChild(caret);
-
-  return popover;
-}
-
-/** Swap the popover body, preserving the caret (its first child). */
-function setPopoverBody(popover: HTMLElement, ...nodes: Node[]): void {
-  while (popover.childNodes.length > 1) {
-    popover.removeChild(popover.lastChild as ChildNode);
-  }
-  popover.append(...nodes);
-}
-
 /** A single muted status line (loading / load-failed) inside the popover. */
 function buildMessage(text: string): HTMLElement {
   const message = document.createElement("div");
   message.className = "better-github-review-popover-message";
   message.textContent = text;
   return message;
+}
+
+function commentText({ author, snippet }: { author: string; snippet: string }): string {
+  const name = author ? `@${author}` : "";
+  const text = snippet.trim();
+  return name && text ? `${name}: ${text}` : name || text || i18n("reviewNoComment");
 }
 
 /**
@@ -175,13 +116,14 @@ function buildThreadRows(threads: ReviewThreadDetail[]): Node[] {
 
     const body = document.createElement("div");
     body.className = "better-github-review-popover-body";
-    const author = t.author ? `@${t.author}` : "";
-    const snippet = t.snippet.trim();
-    body.textContent =
-      author && snippet ? `${author}: ${snippet}` : author || snippet || i18n("reviewNoComment");
-
-    item.appendChild(head);
-    item.appendChild(body);
+    body.textContent = commentText(t);
+    item.append(head, body);
+    if (t.latestReply) {
+      const reply = document.createElement("div");
+      reply.className = "better-github-review-popover-body better-github-review-reply";
+      reply.textContent = `↳ ${commentText(t.latestReply)}`;
+      item.append(reply);
+    }
     nodes.push(item);
   }
 
@@ -209,14 +151,16 @@ function setupPopover(
 ): void {
   badge.classList.add("better-github-review-has-popover");
 
-  const popover = createPopoverShell();
-  badge.appendChild(popover);
+  const { body, show, hide } = createListPopover(badge, () => {
+    badge.classList.remove(OPEN_CLASS);
+    badge.setAttribute("aria-expanded", "false");
+  });
 
   let state: "idle" | "loading" | "loaded" = "idle";
   const load = async () => {
     if (state !== "idle") return; // in flight or already populated
     state = "loading";
-    setPopoverBody(popover, buildMessage(i18n("loading")));
+    body.replaceChildren(buildMessage(i18n("loading")));
 
     let details: ReviewThreadDetail[] = [];
     try {
@@ -229,16 +173,25 @@ function setupPopover(
     // thread, so an empty result means the detail fetch failed (or the threads
     // were resolved since the list query). Either way, let a later click retry.
     if (details.length === 0) {
-      setPopoverBody(popover, buildMessage(i18n("reviewLoadFailed")));
+      body.replaceChildren(buildMessage(i18n("reviewLoadFailed")));
       state = "idle";
       return;
     }
 
-    setPopoverBody(popover, ...buildThreadRows(details));
+    body.replaceChildren(...buildThreadRows(details));
     state = "loaded";
   };
 
-  makeBadgeInteractive(badge, load);
+  makeBadgeInteractive(badge, () => {
+    if (badge.classList.contains(OPEN_CLASS)) {
+      hide();
+      return;
+    }
+    show();
+    badge.classList.add(OPEN_CLASS);
+    badge.setAttribute("aria-expanded", "true");
+    void load();
+  });
 }
 
 export async function injectPRReviewStatus(): Promise<void> {

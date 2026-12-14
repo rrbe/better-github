@@ -43,13 +43,21 @@
   },
   "featFeedAutoLoadName": { "message": "Feed 自动加载" },
   "featFeedAutoLoadDesc": { "message": "在 Feed 页面滚动到接近底部时，自动加载更多动态。" },
+  "featBetterTopReposName": { "message": "增强的热门仓库" },
+  "featBetterTopReposDesc": {
+    "message": "自动展开「热门仓库」列表，并将你喜爱的仓库置顶。"
+  },
   "featDefaultSortName": { "message": "默认按更新时间排序" },
   "featDefaultSortDesc": {
     "message": "PR 和 Issue 列表按最近更新排序，而非创建时间。"
   },
   "featPrBranchNamesName": { "message": "PR 分支名" },
   "featPrBranchNamesDesc": {
-    "message": "在每个 PR 标题旁显示源分支名，点击徽标即可复制。"
+    "message": "在 PR 列表显示源分支，点击即可复制分支名。"
+  },
+  "featPrBaseBranchNamesName": { "message": "PR 目标分支名" },
+  "featPrBaseBranchNamesDesc": {
+    "message": "合入非默认分支时，在源分支旁显示目标分支。需开启「PR 分支名」。"
   },
   "featPrConflictIndicatorName": { "message": "PR 冲突标识" },
   "featPrConflictIndicatorDesc": {
@@ -63,7 +71,7 @@
   },
   "featPrDiffStatsName": { "message": "PR 差异统计" },
   "featPrDiffStatsDesc": {
-    "message": "在 PR 列表上显示新增、删除行数和文件数（如 +223 −114 · 5 files）。需要令牌。"
+    "message": "在 PR 列表显示增删行数和文件数，悬停可预览前 8 个变更文件。需要令牌。"
   },
   "featPrLabelPositionName": { "message": "PR 标签位置" },
   "featPrLabelPositionDesc": {
@@ -115,6 +123,10 @@
   "featPrApproveNowDesc": {
     "message": "在 PR 详情页的 Reviewers 侧边栏添加「立即批准」快捷入口。需要令牌。"
   },
+  "featPrReleaseName": { "message": "PR 首次发布版本" },
+  "featPrReleaseDesc": {
+    "message": "在已合并的 PR 页面显示首次包含该提交的正式版本，点击版本号可查看发布详情。"
+  },
   "featPrFileTreeDiffStatsName": { "message": "文件树增删行数" },
   "featPrFileTreeDiffStatsDesc": {
     "message": "在 PR 文件树前三层目录的右侧显示增删行数，包含所有子目录的改动。"
@@ -134,6 +146,10 @@
   "featActionsInProgressCountName": { "message": "Actions 进行中数量" },
   "featActionsInProgressCountDesc": {
     "message": "在 Actions 标签页旁显示当前正在运行的工作流数量。"
+  },
+  "featActionFailureName": { "message": "Actions 失败步骤" },
+  "featActionFailureDesc": {
+    "message": "在 Actions 列表中显示首个失败步骤，点击直达对应日志。"
   },
   "featReleaseTabName": { "message": "Releases 标签页" },
   "featReleaseTabDesc": {
@@ -185,6 +201,10 @@
     "placeholders": { "error": { "content": "$1", "example": "Not Found" } }
   },
 
+  "firstPRRelease": {
+    "message": "首次发布于 $tag$",
+    "placeholders": { "tag": { "content": "$1", "example": "v1.22.0" } }
+  },
   "commitTagTitle": {
     "message": "Tag: $name$",
     "placeholders": { "name": { "content": "$1", "example": "v1.0.0" } }
@@ -194,9 +214,13 @@
     "placeholders": { "count": { "content": "$1", "example": "1,234" } }
   },
   "copied": { "message": "已复制！" },
+  "copyFileLocation": { "message": "复制路径和行号" },
   "branchCopyTitle": { "message": "点击复制分支名" },
   "prNumberCopyTitle": { "message": "点击复制 PR 编号" },
   "issueNumberCopyTitle": { "message": "点击复制 Issue 编号" },
+
+  "pinRepository": { "message": "置顶仓库" },
+  "unpinRepository": { "message": "取消置顶" },
 
   "watchers": { "message": "Watchers" },
   "forks": { "message": "Forks" },

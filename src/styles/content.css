@@ -53,6 +53,7 @@ react-app:is([app-name="pull-requests"], [app-name="repo"])
   color: transparent;
 }
 
+.better-github-branch-copied::after,
 .better-github-number-copied::after {
   content: "✓";
   position: absolute;
@@ -64,8 +65,21 @@ react-app:is([app-name="pull-requests"], [app-name="repo"])
 }
 
 /* PR Branch Name Badge */
+.better-github-branch-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  color: var(--fgColor-muted, #656d76);
+}
+
+:root:not([data-bg-layout~="base-branch"]) .better-github-branch-pair > :not(:last-child) {
+  display: none;
+}
+
 .better-github-branch-badge {
-  display: inline-block;
+  display: inline-flex;
+  min-width: 0;
   padding: 0 7px;
   font-family:
     ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
@@ -77,10 +91,21 @@ react-app:is([app-name="pull-requests"], [app-name="repo"])
   border: 1px solid transparent;
   border-radius: 2em;
   max-width: 300px;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
   cursor: pointer;
+}
+
+.better-github-branch-badge > span {
+  overflow: hidden;
+}
+
+.better-github-branch-badge > :first-child {
+  text-overflow: ellipsis;
+}
+
+.better-github-branch-badge > :last-child {
+  display: flex;
+  justify-content: flex-end;
 }
 
 .better-github-branch-badge:hover {
@@ -88,9 +113,10 @@ react-app:is([app-name="pull-requests"], [app-name="repo"])
   color: var(--fgColor-onEmphasis, var(--color-fg-on-emphasis, #fff));
 }
 
-.better-github-branch-copied {
-  background-color: var(--bgColor-success-muted, var(--color-success-subtle, #dafbe1)) !important;
-  color: var(--fgColor-success, var(--color-success-fg, #1a7f37)) !important;
+.better-github-branch-badge.better-github-branch-copied {
+  position: relative;
+  background-color: var(--bgColor-success-muted, var(--color-success-subtle, #dafbe1));
+  color: transparent;
 }
 
 /* PR conflict status — looks like GitHub's yellow label, but is not interactive. */
@@ -137,14 +163,14 @@ react-app:is([app-name="pull-requests"], [app-name="repo"])
   cursor: pointer;
 }
 
-.better-github-review-popover {
-  display: none;
-  position: absolute;
-  top: 100%;
-  left: 0;
-  z-index: 100;
-  margin-top: 8px;
-  width: 340px;
+.better-github-list-popover {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  width: min(340px, 100vw - 16px);
+  overflow: visible;
+  color: var(--fgColor-default, #1f2328);
   font-weight: 400;
   text-align: left;
   white-space: normal;
@@ -158,15 +184,17 @@ react-app:is([app-name="pull-requests"], [app-name="repo"])
   );
 }
 
-.better-github-review-popover-open .better-github-review-popover {
-  display: block;
+.better-github-list-popover > div {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: inherit;
 }
 
-/* Upward caret: a rotated square exposing only its top + left borders. */
-.better-github-review-popover-caret {
+.better-github-list-popover::before {
+  content: "";
   position: absolute;
   top: -5px;
-  left: 18px;
+  left: var(--bg-caret-left);
   width: 9px;
   height: 9px;
   background-color: var(--overlay-bgColor, var(--color-canvas-overlay, #fff));
@@ -174,6 +202,12 @@ react-app:is([app-name="pull-requests"], [app-name="repo"])
   border-right: 0;
   border-bottom: 0;
   transform: rotate(45deg);
+}
+
+.better-github-list-popover[data-above]::before {
+  top: auto;
+  bottom: -5px;
+  transform: rotate(225deg);
 }
 
 .better-github-review-popover-header {
@@ -217,6 +251,7 @@ a.better-github-review-popover-item:hover {
 }
 
 .better-github-review-popover-more {
+  display: block;
   padding: 6px 12px;
   font-size: 12px;
   color: var(--fgColor-muted, var(--color-fg-muted, #656d76));
@@ -225,6 +260,7 @@ a.better-github-review-popover-item:hover {
 
 /* Transient states: "Loading…" while the detail query runs, "couldn't load" on
    failure. */
+.better-github-preview-message,
 .better-github-review-popover-message {
   padding: 8px 12px;
   font-size: 12px;
@@ -276,6 +312,32 @@ a.better-github-review-popover-item:hover {
   word-break: break-word;
 }
 
+.better-github-review-reply {
+  margin-left: 10px;
+  color: var(--fgColor-muted, #656d76);
+}
+
+.better-github-preview-file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 12px;
+  font: 12px/18px ui-monospace, SFMono-Regular, Consolas, monospace;
+  color: var(--fgColor-default, #1f2328);
+}
+
+.better-github-preview-file > :first-child {
+  direction: rtl;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.better-github-preview-file:hover {
+  background: var(--bgColor-muted, #f6f8fa);
+  text-decoration: none;
+}
+
 /* Diff Stats Badge — used by PR list and commits list */
 .better-github-diff-stats,
 .better-github-commit-diff-stats {
@@ -298,7 +360,8 @@ a.better-github-review-popover-item:hover {
   margin-top: 4px;
 }
 
-.better-github-file-tree-diff-stats {
+.better-github-file-tree-diff-stats,
+.better-github-preview-file-stats {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
@@ -344,6 +407,17 @@ file-tree button > .better-github-file-tree-diff-stats {
   content: "·";
   margin-right: 6px;
   color: var(--fgColor-muted, var(--color-fg-muted, #656d76));
+}
+
+/* Workflow runs */
+.better-github-action-failure {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--fgColor-danger, #d1242f);
 }
 
 /* Release Asset Downloads */
@@ -699,6 +773,65 @@ file-tree button > .better-github-file-tree-diff-stats {
 @media (prefers-reduced-motion: reduce) {
   .better-github-actions-in-progress-count::before {
     animation: none;
+  }
+}
+
+/* Keep the async release link out of the merge summary's line layout. */
+:is([data-component="PageHeader.Description"], .gh-header-meta):has(.better-github-pr-release) {
+  position: relative;
+}
+
+relative-time:has(+ .better-github-pr-release) {
+  anchor-name: --better-github-merge-time;
+}
+
+.better-github-pr-release {
+  position: absolute;
+  position-anchor: --better-github-merge-time;
+  left: anchor(right);
+  right: 0;
+  top: anchor(center);
+  transform: translateY(-50%);
+  container-type: inline-size;
+  display: flex;
+  pointer-events: none;
+}
+
+.better-github-pr-release > a {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: 10px;
+  min-width: 0;
+  max-width: 280px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--fgColor-accent, #0969da);
+}
+
+.better-github-pr-release > a::after {
+  content: attr(aria-label);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@container (70px <= width < 180px) {
+  .better-github-pr-release > a::after {
+    content: attr(data-tag);
+  }
+}
+
+@container (width < 70px) {
+  .better-github-pr-release > a::after {
+    content: none;
+  }
+}
+
+@container (width < 24px) {
+  .better-github-pr-release > a {
+    display: none;
   }
 }
 

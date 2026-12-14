@@ -79,11 +79,11 @@ test("loads stats for new commits when Next Page replaces the rows", async ({ pa
   await visit(page, `${repo}/commits/main/`);
   const rows = page.locator('li[data-testid="commit-row-item"]');
   const first = rows.first();
-  const title = first.getByRole("heading").getByRole("link");
-  const firstHref = await title.getAttribute("href");
+  const commitLink = first.getByRole("heading").locator('a[href*="/commit/"]').first();
+  const firstHref = await commitLink.getAttribute("href");
   await expect(first.locator(".better-github-commit-diff-stats")).toContainText("+12");
   await page.getByRole("link", { name: "Next Page" }).click();
-  await expect(title).not.toHaveAttribute("href", firstHref);
+  await expect(commitLink).not.toHaveAttribute("href", firstHref);
   await expect(first.locator(".better-github-commit-diff-stats")).toContainText("+12", {
     timeout: 1000,
   });

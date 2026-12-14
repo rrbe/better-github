@@ -1,6 +1,15 @@
+export interface ActionFailure {
+  jobId: number;
+  job: string;
+  step: string;
+  number: number;
+}
+
 export interface PRBranchInfo {
   number: number;
   headRef: string;
+  /** Present only when targeting a non-default branch. */
+  baseRef?: string;
 }
 
 export interface PRConflictStatus {
@@ -20,6 +29,7 @@ export interface ReviewThreadDetail {
   author: string;
   /** Plain-text body of the first comment (already stripped of Markdown by the API). */
   snippet: string;
+  latestReply?: { author: string; snippet: string };
   /** Permalink to the first comment, for jumping straight to the thread. */
   url: string;
 }
@@ -52,6 +62,11 @@ export interface PRApproveResult {
 export interface TagInfo {
   name: string;
   commitSha: string;
+}
+
+export interface PRMerge {
+  sha: string;
+  mergedAt: string;
 }
 
 export interface StargazerInfo {
@@ -111,11 +126,15 @@ export interface ContributorInfo {
 }
 
 export type ServiceWorkerRequest =
+  | { type: "FETCH_ACTION_FAILURE"; owner: string; repo: string; runId: string }
   | { type: "FETCH_PR_BRANCHES"; owner: string; repo: string; prNumbers: number[]; state: string; page: number }
   | { type: "FETCH_PR_CONFLICT_STATUSES"; owner: string; repo: string; prNumbers: number[] }
   | { type: "FETCH_PR_REVIEW_STATUSES"; owner: string; repo: string; prNumbers: number[] }
   | { type: "FETCH_PR_REVIEW_THREAD_DETAILS"; owner: string; repo: string; prNumber: number }
   | { type: "FETCH_PR_DIFF_STATS"; owner: string; repo: string; prNumbers: number[] }
+  | { type: "FETCH_PR_FILE_PREVIEW"; owner: string; repo: string; prNumber: number }
+  | { type: "FETCH_PR_RELEASE"; owner: string; repo: string; prNumber: number; merge?: PRMerge }
+  | { type: "FETCH_PR_FILE_DIFF_SUMMARIES"; view: string }
   | { type: "FETCH_COMMIT_DIFF_STATS"; owner: string; repo: string; shas: string[] }
   | { type: "APPROVE_PR"; owner: string; repo: string; prNumber: number; body?: string }
   | { type: "FETCH_REPO_TAGS"; owner: string; repo: string }

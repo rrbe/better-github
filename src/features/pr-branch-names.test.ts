@@ -27,16 +27,16 @@ describe("injectPRBranchNames", () => {
     twoPRRows();
     vi.mocked(fetchPRBranches).mockResolvedValue([
       { number: 7, headRef: "feature/a" },
-      { number: 8, headRef: "fix/b" },
+      { number: 8, headRef: "fix/b", baseRef: "dev" },
     ]);
 
     await injectPRBranchNames();
 
     const badge7 = document.querySelector("#issue_7 .better-github-branch-badge") as HTMLElement;
-    const badge8 = document.querySelector("#issue_8 .better-github-branch-badge") as HTMLElement;
+    const badge8 = document.querySelector("#issue_8 .better-github-branch-pair") as HTMLElement;
     expect(badge7?.textContent).toBe("feature/a");
     expect(badge7?.dataset.branch).toBe("feature/a");
-    expect(badge8?.textContent).toBe("fix/b");
+    expect(badge8?.textContent).toBe("dev ← fix/b");
     // Skeletons must be cleared once the real badges arrive.
     expect(document.querySelectorAll(".bg-skeleton-pill--branch")).toHaveLength(0);
   });
@@ -102,7 +102,8 @@ describe("injectPRBranchNames", () => {
     await Promise.resolve();
 
     expect(writeText).toHaveBeenCalledWith("feature/a");
-    expect(badge.textContent).toBe("Copied!");
+    expect(badge.textContent).toBe("feature/a");
+    expect(badge.classList.contains("better-github-branch-copied")).toBe(true);
   });
 
   afterEach(() => {

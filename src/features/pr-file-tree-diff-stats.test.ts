@@ -1,13 +1,43 @@
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
+import { fetchPRFileDiffSummaries } from "../lib/github-api";
 import { setUrl } from "../test-utils/url";
 import { cleanupPRFileTreeDiffStats, injectPRFileTreeDiffStats } from "./pr-file-tree-diff-stats";
+
+vi.mock("../lib/github-api");
 
 const badge = ".better-github-file-tree-diff-stats";
 const path = "/owner/repo/pull/42/changes";
 
 afterEach(() => {
+  vi.resetAllMocks();
   cleanupPRFileTreeDiffStats();
   document.body.replaceChildren();
+});
+
+it("retries a failed summary once per view without duplicating pending requests", async () => {
+  setUrl("https://github.com" + path);
+  document.body.innerHTML = `<main><ul id="pr-file-tree">
+    <li role="treeitem" aria-level="1" aria-expanded="false" id="src">
+      <div><span class="TreeViewItemContentText">src</span></div>
+    </li></ul></main>`;
+  const fetch = vi.mocked(fetchPRFileDiffSummaries).mockResolvedValue(null);
+  injectPRFileTreeDiffStats();
+  injectPRFileTreeDiffStats();
+  expect(fetch).toHaveBeenCalledTimes(1);
+  await Promise.resolve();
+  injectPRFileTreeDiffStats();
+  await Promise.resolve();
+  injectPRFileTreeDiffStats();
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(document.querySelector(badge)).toBeNull();
+
+  setUrl("https://github.com" + path + "/abc");
+  injectPRFileTreeDiffStats();
+  await Promise.resolve();
+  fetch.mockResolvedValueOnce([{ path: "src/a.ts", linesAdded: 9, linesDeleted: 1 }]);
+  injectPRFileTreeDiffStats();
+  await Promise.resolve();
+  expect(document.querySelector(badge)?.textContent).toBe("+9−1");
 });
 
 it.each([

@@ -43,13 +43,21 @@
   },
   "featFeedAutoLoadName": { "message": "Feed Auto-Load" },
   "featFeedAutoLoadDesc": { "message": "Load more posts as you scroll near the bottom of the Feed." },
+  "featBetterTopReposName": { "message": "Better Top Repositories" },
+  "featBetterTopReposDesc": {
+    "message": "Auto-expand the \"Top repositories\" list and pin your favorite repos to the top."
+  },
   "featDefaultSortName": { "message": "Default Sort by Updated" },
   "featDefaultSortDesc": {
     "message": "Sort PR and issue lists by recently updated instead of creation time."
   },
   "featPrBranchNamesName": { "message": "PR Branch Names" },
   "featPrBranchNamesDesc": {
-    "message": "Display source branch name next to each PR title. Click the badge to copy."
+    "message": "Show the source branch on the PR list. Click to copy its name."
+  },
+  "featPrBaseBranchNamesName": { "message": "PR Base Branch Names" },
+  "featPrBaseBranchNamesDesc": {
+    "message": "Show the target next to the source when it differs from the default branch. Requires PR Branch Names."
   },
   "featPrConflictIndicatorName": { "message": "PR Conflict Indicator" },
   "featPrConflictIndicatorDesc": {
@@ -63,7 +71,7 @@
   },
   "featPrDiffStatsName": { "message": "PR Diff Stats" },
   "featPrDiffStatsDesc": {
-    "message": "Show additions, deletions, and file count (e.g. +223 −114 · 5 files) on the PR list. Requires a token."
+    "message": "Show additions, deletions, and file count on the PR list. Hover to preview up to 8 changed files. Requires a token."
   },
   "featPrLabelPositionName": { "message": "PR Label Position" },
   "featPrLabelPositionDesc": {
@@ -115,6 +123,10 @@
   "featPrApproveNowDesc": {
     "message": "Add an \"approve now\" shortcut to the Reviewers sidebar on PR detail pages. Requires a token."
   },
+  "featPrReleaseName": { "message": "First PR Release" },
+  "featPrReleaseDesc": {
+    "message": "Show the first stable release that includes the merged PR. Click the version to open the release."
+  },
   "featPrFileTreeDiffStatsName": { "message": "File Tree Diff Stats" },
   "featPrFileTreeDiffStatsDesc": {
     "message": "Show additions and deletions beside folders in the first three levels of the PR file tree. Totals include all descendants."
@@ -134,6 +146,10 @@
   "featActionsInProgressCountName": { "message": "Actions In-Progress Count" },
   "featActionsInProgressCountDesc": {
     "message": "Show the number of currently running workflow runs beside the Actions tab."
+  },
+  "featActionFailureName": { "message": "Failed Workflow Steps" },
+  "featActionFailureDesc": {
+    "message": "Link failed workflow runs to the first failed step in the job log."
   },
   "featReleaseTabName": { "message": "Releases Tab" },
   "featReleaseTabDesc": {
@@ -185,6 +201,10 @@
     "placeholders": { "error": { "content": "$1", "example": "Not Found" } }
   },
 
+  "firstPRRelease": {
+    "message": "First released in $tag$",
+    "placeholders": { "tag": { "content": "$1", "example": "v1.22.0" } }
+  },
   "commitTagTitle": {
     "message": "Tag: $name$",
     "placeholders": { "name": { "content": "$1", "example": "v1.0.0" } }
@@ -194,9 +214,13 @@
     "placeholders": { "count": { "content": "$1", "example": "1,234" } }
   },
   "copied": { "message": "Copied!" },
+  "copyFileLocation": { "message": "Copy path with line numbers" },
   "branchCopyTitle": { "message": "Click to copy branch name" },
   "prNumberCopyTitle": { "message": "Click to copy PR number" },
   "issueNumberCopyTitle": { "message": "Click to copy issue number" },
+
+  "pinRepository": { "message": "Pin repository" },
+  "unpinRepository": { "message": "Unpin repository" },
 
   "watchers": { "message": "Watchers" },
   "forks": { "message": "Forks" },

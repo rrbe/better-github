@@ -2,10 +2,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const FEATURE_KEYS = [
   "feature-pr-branch-names",
+  "feature-pr-base-branch-names",
   "feature-pr-conflict-indicator",
   "feature-pr-review-status",
   "feature-pr-diff-stats",
+  "feature-pr-release",
   "feature-pr-file-tree-diff-stats",
+  "feature-action-failure",
   "feature-release-tab",
   "feature-actions-in-progress-count",
   "feature-release-downloads-count",
@@ -14,6 +17,7 @@ const FEATURE_KEYS = [
   "feature-default-sort",
   "feature-commit-tags",
   "feature-commit-diff-stats",
+  "feature-better-top-repos",
   "feature-trending-link",
   "feature-feed-auto-load",
   "feature-watch-fork-star-popup",
@@ -105,7 +109,7 @@ describe("options page", () => {
     await loadOptions({ githubToken: "ghp_abc", "feature-default-sort": false });
 
     expect($<HTMLInputElement>("token").value).toBe("ghp_abc");
-    // Absent flag defaults to enabled; an explicit false renders unchecked.
+    expect($<HTMLInputElement>("feature-pr-base-branch-names").checked).toBe(false);
     expect($<HTMLInputElement>("feature-pr-branch-names").checked).toBe(true);
     expect($<HTMLInputElement>("feature-default-sort").checked).toBe(false);
     expect($("footer").innerHTML).toContain("9.9.9");

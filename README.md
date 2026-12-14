@@ -26,10 +26,10 @@ Better GitHub is a Chrome extension that enhances the GitHub experience. Inspire
 
 - **Feed Auto-Load** — On by default. Scroll near the bottom of `/feed` to load more posts. Turn it off under **Options → Home** to load more posts manually.
 
-- ~~**Better Top Repositories** — Auto-expand the "Top repositories" sidebar list and pin your favorite repos to the top. Works on the dashboard, feed page, and navigation drawer.~~ On GitHub’s new dashboard, use **Edit repositories** in the sidebar to choose your favorites. [GitHub changelog](https://github.blog/changelog/2026-11-20-pin-your-favorite-repositories-to-your-dashboard/)
+- **Better Top Repositories** — Auto-expand the "Top repositories" sidebar list and pin your favorite repos to the top. Works on the dashboard, feed page, and navigation drawer.
 
    <details>
-      <summary>Former extension UI</summary>
+      <summary>Screenshot</summary>
       <img src="docs/screenshots/better-top-repositories.png" alt="Better Top Repositories" width="300" />
    </details>
 
@@ -42,7 +42,7 @@ Better GitHub is a Chrome extension that enhances the GitHub experience. Inspire
       <img src="docs/screenshots/pr-issue-default-sort.png" alt="Default Sort by Updated" width="600" />
    </details>
 
-- **PR Branch Names** — Display source branch name next to each PR title. Click to copy.
+- **PR Branch Names** — Show the source branch. Enable **PR Base Branch Names** to also show non-default targets. Click either branch to copy its name.
 
    <details>
       <summary>Screenshot</summary>
@@ -51,14 +51,14 @@ Better GitHub is a Chrome extension that enhances the GitHub experience. Inspire
 
 - **PR Conflict Indicator** — Show a warning on PR list items that have merge conflicts. This is a read-only status and does not create or modify repository labels. Requires a token.
 
-- **PR Review Status** — Show review thread resolution status (resolved / unresolved) on the PR list. Only appears on PRs that have review threads; PRs without any review comments won't show a badge. Draft PRs are also excluded.
+- **PR Review Status** — Show review thread resolution status (resolved / unresolved) on the PR list. Only appears on PRs that have review threads; PRs without any review comments won't show a badge. Draft PRs are also excluded. Click an unresolved count to see the opening comment and latest reply in each thread.
 
    <details>
       <summary>Screenshot</summary>
       <img src="docs/screenshots/pr-review-status.png" alt="PR Review Status" width="430" />
    </details>
 
-- **PR Diff Stats** — Show additions, deletions, and changed file count (e.g. `+223 −114 · 5 files`) on each row of the PR list. Requires a token.
+- **PR Diff Stats** — Show additions, deletions, and changed file count (e.g. `+223 −114 · 5 files`) on each row of the PR list. Requires a token. Hover to preview up to eight files and click a file to jump to its diff.
 
    <details>
       <summary>Screenshot</summary>
@@ -73,6 +73,8 @@ Better GitHub is a Chrome extension that enhances the GitHub experience. Inspire
    </details>
 
 ### PR details
+
+- **First PR Release** — Click the version after the merge time to open the first stable GitHub Release that includes the PR.
 
 - **PR Approve Now** — Add an "approve now" shortcut to the Reviewers sidebar on PR detail pages for quick approval. Requires a token.
 
@@ -97,6 +99,10 @@ Better GitHub is a Chrome extension that enhances the GitHub experience. Inspire
       <summary>Screenshot</summary>
       <img src="docs/screenshots/contributor-card.png" alt="Contributor Card" width="430" />
    </details>
+
+### Actions
+
+- **Actions failures** — Failed runs show a link to the first failed step in the job log.
 
 ### Commits
 
@@ -145,6 +151,7 @@ A few small features have little impact on the page experience. To avoid adding 
 
 - Recent Commit Message Color
 - Copy PR/Issue numbers
+- Select lines in a file and choose **Copy path with line numbers** in the line menu to copy a location like `src/payment.ts:32-45`.
 
 ## Installation
 

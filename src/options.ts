@@ -1,3 +1,4 @@
+import { isFeatureEnabled } from "./lib/feature-settings";
 import { t, localizePage, initLocale, setLocale, LOCALE_KEY, type LocalePref } from "./lib/i18n";
 
 const langSelect = document.getElementById("langSelect") as HTMLSelectElement | null;
@@ -26,10 +27,13 @@ interface StoredSettings {
 
 const FEATURE_KEYS = [
   "feature-pr-branch-names",
+  "feature-pr-base-branch-names",
   "feature-pr-conflict-indicator",
   "feature-pr-review-status",
   "feature-pr-diff-stats",
+  "feature-pr-release",
   "feature-pr-file-tree-diff-stats",
+  "feature-action-failure",
   "feature-release-tab",
   "feature-actions-in-progress-count",
   "feature-release-downloads-count",
@@ -38,6 +42,7 @@ const FEATURE_KEYS = [
   "feature-default-sort",
   "feature-commit-tags",
   "feature-commit-diff-stats",
+  "feature-better-top-repos",
   "feature-trending-link",
   "feature-feed-auto-load",
   "feature-watch-fork-star-popup",
@@ -56,7 +61,7 @@ chrome.storage.local.get<StoredSettings>(["githubToken", ...FEATURE_KEYS], (resu
   }
   for (const key of FEATURE_KEYS) {
     const checkbox = document.getElementById(key) as HTMLInputElement;
-    checkbox.checked = result[key] !== false;
+    checkbox.checked = isFeatureEnabled(key, result[key]);
   }
 });
 

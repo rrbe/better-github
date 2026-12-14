@@ -1,13 +1,17 @@
+import { isFeatureEnabled } from "./lib/feature-settings";
 import { onPageReady, startNavigation } from "./lib/navigation";
 import { initLocale, setLocale, LOCALE_KEY, type LocalePref } from "./lib/i18n";
+import { cleanupActionFailures, injectActionFailures } from "./features/action-failure";
 import { injectPRBranchNames } from "./features/pr-branch-names";
+import { setupFileLocationCopy } from "./features/copy-file-location";
 import { injectNumberCopy } from "./features/number-copy";
 import {
   cleanupPRConflictIndicator,
   injectPRConflictIndicator,
 } from "./features/pr-conflict-indicator";
 import { injectPRReviewStatus } from "./features/pr-review-status";
-import { injectPRDiffStats } from "./features/pr-diff-stats";
+import { cleanupPRRelease, injectPRRelease } from "./features/pr-release";
+import { cleanupPRDiffStats, injectPRDiffStats } from "./features/pr-diff-stats";
 import {
   injectPRFileTreeDiffStats,
   cleanupPRFileTreeDiffStats,
@@ -35,15 +39,19 @@ import { injectPRCollapseExpand } from "./features/pr-collapse-expand";
 import { injectContributorCard, cleanupContributorCard } from "./features/contributor-card";
 import { reserveInfoRowSkeletons } from "./lib/info-row-skeleton";
 import { applyPageMarker, syncListLayout } from "./lib/page-marker";
+import { cleanupBetterTopRepos, injectBetterTopRepos } from "./features/better-top-repos";
 import { injectTrendingLink } from "./features/trending-link";
 import { cleanupFeedPagination, observeFeedPagination } from "./features/feed-auto-load";
 
 const FEATURE_KEYS = [
   "feature-pr-branch-names",
+  "feature-pr-base-branch-names",
   "feature-pr-conflict-indicator",
   "feature-pr-review-status",
   "feature-pr-diff-stats",
+  "feature-pr-release",
   "feature-pr-file-tree-diff-stats",
+  "feature-action-failure",
   "feature-release-tab",
   "feature-actions-in-progress-count",
   "feature-release-downloads-count",
@@ -52,6 +60,7 @@ const FEATURE_KEYS = [
   "feature-default-sort",
   "feature-commit-tags",
   "feature-commit-diff-stats",
+  "feature-better-top-repos",
   "feature-trending-link",
   "feature-feed-auto-load",
   "feature-watch-fork-star-popup",
@@ -63,10 +72,13 @@ type FeatureKey = (typeof FEATURE_KEYS)[number];
 
 // CSS classes used by each feature's injected elements
 const FEATURE_CLASSES: Record<FeatureKey, string[]> = {
+  "feature-action-failure": ["better-github-action-failure"],
   "feature-pr-file-tree-diff-stats": ["better-github-file-tree-diff-stats"],
   "feature-pr-branch-names": ["better-github-branch-badge", "bg-skeleton-pill--branch"],
+  "feature-pr-base-branch-names": [], // Visibility is controlled by syncListLayout.
   "feature-pr-conflict-indicator": ["better-github-conflict-indicator"],
   "feature-pr-review-status": ["better-github-review-status"],
+  "feature-pr-release": ["better-github-pr-release"],
   "feature-pr-diff-stats": ["better-github-diff-stats", "bg-skeleton-pill--pr-diff"],
   "feature-release-tab": ["better-github-releases-tab"],
   "feature-actions-in-progress-count": ["better-github-actions-in-progress-count"],
@@ -77,6 +89,7 @@ const FEATURE_CLASSES: Record<FeatureKey, string[]> = {
   "feature-commit-tags": ["better-github-commit-tag"],
   "feature-commit-diff-stats": ["better-github-commit-diff-stats", "bg-skeleton-pill--commit-diff"],
   "feature-feed-auto-load": [],
+  "feature-better-top-repos": [],
   "feature-trending-link": ["better-github-trending-nav"],
   "feature-watch-fork-star-popup": ["bg-wfs-popup"],
   "feature-pr-collapse-expand": ["better-github-toggle-tree", "better-github-collapse-expand"],
@@ -87,6 +100,9 @@ const FEATURE_CLASSES: Record<FeatureKey, string[]> = {
 // DOM run a cleanup hook on disable, before removeFeatureElements() strips their
 // elements by class.
 const FEATURE_CLEANUPS: Partial<Record<FeatureKey, () => void>> = {
+  "feature-action-failure": cleanupActionFailures,
+  "feature-pr-diff-stats": cleanupPRDiffStats,
+  "feature-pr-release": cleanupPRRelease,
   "feature-pr-file-tree-diff-stats": cleanupPRFileTreeDiffStats,
   "feature-pr-conflict-indicator": cleanupPRConflictIndicator,
   "feature-pr-label-position": cleanupPRLabelPosition,
@@ -94,6 +110,7 @@ const FEATURE_CLEANUPS: Partial<Record<FeatureKey, () => void>> = {
   "feature-release-downloads-count": cleanupReleaseAssetDownloads,
   "feature-contributor-card": cleanupContributorCard,
   "feature-actions-in-progress-count": cleanupActionsInProgressCount,
+  "feature-better-top-repos": cleanupBetterTopRepos,
   "feature-feed-auto-load": cleanupFeedPagination,
 };
 
@@ -108,15 +125,15 @@ function isExtensionValid(): boolean {
 function getFeatureFlags(): Promise<Record<FeatureKey, boolean>> {
   return new Promise((resolve) => {
     if (!isExtensionValid()) {
-      // Extension context invalidated — default all to enabled
+      // Extension context invalidated — use the feature defaults.
       const flags = {} as Record<FeatureKey, boolean>;
-      for (const key of FEATURE_KEYS) flags[key] = true;
+      for (const key of FEATURE_KEYS) flags[key] = isFeatureEnabled(key, undefined);
       return resolve(flags);
     }
     chrome.storage.local.get([...FEATURE_KEYS], (result) => {
       const flags = {} as Record<FeatureKey, boolean>;
       for (const key of FEATURE_KEYS) {
-        flags[key] = result[key] !== false;
+        flags[key] = isFeatureEnabled(key, result[key]);
       }
       syncListLayout(flags);
       resolve(flags);
@@ -137,6 +154,9 @@ export function removeFeatureElements(key: FeatureKey): void {
 
 function injectFeature(key: FeatureKey): void {
   switch (key) {
+    case "feature-action-failure":
+      injectActionFailures();
+      break;
     case "feature-pr-file-tree-diff-stats":
       injectPRFileTreeDiffStats();
       break;
@@ -148,6 +168,9 @@ function injectFeature(key: FeatureKey): void {
       break;
     case "feature-pr-review-status":
       injectPRReviewStatus();
+      break;
+    case "feature-pr-release":
+      injectPRRelease();
       break;
     case "feature-pr-diff-stats":
       injectPRDiffStats();
@@ -175,6 +198,9 @@ function injectFeature(key: FeatureKey): void {
       break;
     case "feature-commit-diff-stats":
       injectCommitDiffStats();
+      break;
+    case "feature-better-top-repos":
+      injectBetterTopRepos();
       break;
     case "feature-trending-link":
       injectTrendingLink();
@@ -209,7 +235,7 @@ if (isExtensionValid()) {
     }
     const changedKeys = FEATURE_KEYS.filter((key) => key in changes);
     for (const key of changedKeys) {
-      flags[key] = changes[key].newValue !== false;
+      flags[key] = isFeatureEnabled(key, changes[key].newValue);
       if (flags[key]) {
         injectFeature(key);
       } else {
@@ -244,4 +270,5 @@ onPageReady(async () => {
   }
 });
 
+setupFileLocationCopy();
 startNavigation();
