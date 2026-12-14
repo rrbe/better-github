@@ -48,6 +48,7 @@ export function syncListLayout(flags: Record<string, boolean>): void {
       flags["feature-pr-review-status"] ||
       flags["feature-pr-conflict-indicator"]) &&
       "pr-row",
+    flags["feature-pr-base-branch-names"] && "base-branch",
     flags["feature-pr-label-position"] && "labels",
     flags["feature-commit-diff-stats"] && "commit-row",
   ]

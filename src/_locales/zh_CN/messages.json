@@ -49,7 +49,11 @@
   },
   "featPrBranchNamesName": { "message": "PR 分支名" },
   "featPrBranchNamesDesc": {
-    "message": "显示源分支，合入非默认分支时同时显示目标分支。点击分支名即可复制。"
+    "message": "在 PR 列表显示源分支，点击即可复制分支名。"
+  },
+  "featPrBaseBranchNamesName": { "message": "PR 目标分支名" },
+  "featPrBaseBranchNamesDesc": {
+    "message": "合入非默认分支时，在源分支旁显示目标分支。需开启「PR 分支名」。"
   },
   "featPrConflictIndicatorName": { "message": "PR 冲突标识" },
   "featPrConflictIndicatorDesc": {

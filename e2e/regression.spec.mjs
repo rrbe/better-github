@@ -373,6 +373,11 @@ test("copying either branch keeps the diff stats in place", async ({ page, conte
   });
   const head = "feat/payment/long-branch-name-for-tracking-individual-refund-status";
   await openPRList(page, context, head);
+  const base = page.getByText("testing", { exact: true });
+  await expect(page.getByText(head, { exact: true })).toBeVisible();
+  await expect(base).toBeHidden();
+  await setFeature(context, "feature-pr-base-branch-names", true);
+  await expect(base).toBeVisible(promptly);
   const stats = page.getByRole("link", { name: /501 additions/ });
   await expect(stats).toBeVisible();
   const before = await stats.boundingBox();
@@ -385,6 +390,9 @@ test("copying either branch keeps the diff stats in place", async ({ page, conte
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(name);
     expect(await stats.boundingBox()).toEqual(before);
   }
+  await setFeature(context, "feature-pr-base-branch-names", false);
+  await expect(base).toBeHidden(promptly);
+  await expect(page.getByText(head, { exact: true })).toBeVisible();
 });
 
 test("copies a file location from the line menu on a branch with a slash", async ({ page, context }) => {

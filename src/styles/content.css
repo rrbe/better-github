@@ -73,6 +73,10 @@ react-app:is([app-name="pull-requests"], [app-name="repo"])
   color: var(--fgColor-muted, #656d76);
 }
 
+:root:not([data-bg-layout~="base-branch"]) .better-github-branch-pair > :not(:last-child) {
+  display: none;
+}
+
 .better-github-branch-badge {
   display: inline-flex;
   min-width: 0;

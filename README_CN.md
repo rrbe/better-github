@@ -42,7 +42,7 @@ Better GitHub 是一个增强 GitHub 使用体验的 Chrome 插件，灵感源�
       <img src="docs/screenshots/pr-issue-default-sort.png" alt="默认按更新时间排序" width="600" />
    </details>
 
-- **PR 分支名显示** — 显示源分支，合入非默认分支时同时显示目标分支。点击分支名即可复制。
+- **PR 分支名显示** — 默认显示源分支。开启「PR 目标分支名」后，合入非默认分支时同时显示目标分支。点击分支名即可复制。
 
    <details>
       <summary>示例截图</summary>

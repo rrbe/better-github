@@ -87,7 +87,9 @@ export async function injectPRBranchNames(): Promise<void> {
       }
       const pair = document.createElement("span");
       pair.className = "better-github-branch-pair";
-      pair.append(branchBadge(branch.baseRef), " ← ", head);
+      const arrow = document.createElement("span");
+      arrow.textContent = " ← ";
+      pair.append(branchBadge(branch.baseRef), arrow, head);
       insertInfoRowItem(row, "branch", pair);
     }
   } finally {

@@ -1,3 +1,4 @@
+import { isFeatureEnabled } from "./lib/feature-settings";
 import { onPageReady, startNavigation } from "./lib/navigation";
 import { initLocale, setLocale, LOCALE_KEY, type LocalePref } from "./lib/i18n";
 import { cleanupActionFailures, injectActionFailures } from "./features/action-failure";
@@ -39,6 +40,7 @@ import { cleanupFeedPagination, observeFeedPagination } from "./features/feed-au
 
 const FEATURE_KEYS = [
   "feature-pr-branch-names",
+  "feature-pr-base-branch-names",
   "feature-pr-conflict-indicator",
   "feature-pr-review-status",
   "feature-pr-diff-stats",
@@ -66,6 +68,7 @@ const FEATURE_CLASSES: Record<FeatureKey, string[]> = {
   "feature-action-failure": ["better-github-action-failure"],
   "feature-pr-file-tree-diff-stats": ["better-github-file-tree-diff-stats"],
   "feature-pr-branch-names": ["better-github-branch-badge", "bg-skeleton-pill--branch"],
+  "feature-pr-base-branch-names": [], // Visibility is controlled by syncListLayout.
   "feature-pr-conflict-indicator": ["better-github-conflict-indicator"],
   "feature-pr-review-status": ["better-github-review-status"],
   "feature-pr-release": ["better-github-pr-release"],
@@ -111,15 +114,15 @@ function isExtensionValid(): boolean {
 function getFeatureFlags(): Promise<Record<FeatureKey, boolean>> {
   return new Promise((resolve) => {
     if (!isExtensionValid()) {
-      // Extension context invalidated — default all to enabled
+      // Extension context invalidated — use the feature defaults.
       const flags = {} as Record<FeatureKey, boolean>;
-      for (const key of FEATURE_KEYS) flags[key] = true;
+      for (const key of FEATURE_KEYS) flags[key] = isFeatureEnabled(key, undefined);
       return resolve(flags);
     }
     chrome.storage.local.get([...FEATURE_KEYS], (result) => {
       const flags = {} as Record<FeatureKey, boolean>;
       for (const key of FEATURE_KEYS) {
-        flags[key] = result[key] !== false;
+        flags[key] = isFeatureEnabled(key, result[key]);
       }
       syncListLayout(flags);
       resolve(flags);
@@ -215,7 +218,7 @@ if (isExtensionValid()) {
     }
     const changedKeys = FEATURE_KEYS.filter((key) => key in changes);
     for (const key of changedKeys) {
-      flags[key] = changes[key].newValue !== false;
+      flags[key] = isFeatureEnabled(key, changes[key].newValue);
       if (flags[key]) {
         injectFeature(key);
       } else {

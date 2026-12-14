@@ -49,7 +49,11 @@
   },
   "featPrBranchNamesName": { "message": "PR Branch Names" },
   "featPrBranchNamesDesc": {
-    "message": "Show the source branch and any non-default target. Click a branch to copy its name."
+    "message": "Show the source branch on the PR list. Click to copy its name."
+  },
+  "featPrBaseBranchNamesName": { "message": "PR Base Branch Names" },
+  "featPrBaseBranchNamesDesc": {
+    "message": "Show the target next to the source when it differs from the default branch. Requires PR Branch Names."
   },
   "featPrConflictIndicatorName": { "message": "PR Conflict Indicator" },
   "featPrConflictIndicatorDesc": {

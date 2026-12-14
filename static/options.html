@@ -595,11 +595,23 @@
           <div class="feature-info">
             <div class="feature-name" data-i18n="featPrBranchNamesName">PR Branch Names</div>
             <div class="feature-desc" data-i18n="featPrBranchNamesDesc">
-              Show the source branch and any non-default target. Click a branch to copy its name.
+              Show the source branch on the PR list. Click to copy its name.
             </div>
           </div>
           <label class="toggle">
             <input type="checkbox" id="feature-pr-branch-names" checked />
+            <span class="slider"></span>
+          </label>
+        </li>
+        <li class="feature-item">
+          <div class="feature-info">
+            <div class="feature-name" id="pr-base-branch-names" data-i18n="featPrBaseBranchNamesName">PR Base Branch Names</div>
+            <div class="feature-desc" data-i18n="featPrBaseBranchNamesDesc">
+              Show the target next to the source when it differs from the default branch. Requires PR Branch Names.
+            </div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="feature-pr-base-branch-names" aria-labelledby="pr-base-branch-names" />
             <span class="slider"></span>
           </label>
         </li>
