@@ -18,6 +18,10 @@ import {
 } from "./features/pr-file-tree-diff-stats";
 import { injectReleasesTab } from "./features/release-tab";
 import {
+  cleanupActionsInProgressCount,
+  injectActionsInProgressCount,
+} from "./features/actions-in-progress-count";
+import {
   cleanupReleaseAssetDownloads,
   injectReleaseAssetDownloads,
 } from "./features/release-asset-downloads";
@@ -49,6 +53,7 @@ const FEATURE_KEYS = [
   "feature-pr-file-tree-diff-stats",
   "feature-action-failure",
   "feature-release-tab",
+  "feature-actions-in-progress-count",
   "feature-release-downloads-count",
   "feature-pr-label-position",
   "feature-pr-approve-now",
@@ -76,6 +81,7 @@ const FEATURE_CLASSES: Record<FeatureKey, string[]> = {
   "feature-pr-release": ["better-github-pr-release"],
   "feature-pr-diff-stats": ["better-github-diff-stats", "bg-skeleton-pill--pr-diff"],
   "feature-release-tab": ["better-github-releases-tab"],
+  "feature-actions-in-progress-count": ["better-github-actions-in-progress-count"],
   "feature-release-downloads-count": ["better-github-asset-downloads"],
   "feature-pr-label-position": ["better-github-label-prefix"],
   "feature-pr-approve-now": ["better-github-approve-now", "better-github-approve-dialog-overlay"],
@@ -103,6 +109,7 @@ const FEATURE_CLEANUPS: Partial<Record<FeatureKey, () => void>> = {
   "feature-watch-fork-star-popup": cleanupWatchForkStarPopup,
   "feature-release-downloads-count": cleanupReleaseAssetDownloads,
   "feature-contributor-card": cleanupContributorCard,
+  "feature-actions-in-progress-count": cleanupActionsInProgressCount,
   "feature-better-top-repos": cleanupBetterTopRepos,
   "feature-feed-auto-load": cleanupFeedPagination,
 };
@@ -170,6 +177,9 @@ function injectFeature(key: FeatureKey): void {
       break;
     case "feature-release-tab":
       injectReleasesTab();
+      break;
+    case "feature-actions-in-progress-count":
+      injectActionsInProgressCount();
       break;
     case "feature-release-downloads-count":
       void injectReleaseAssetDownloads();
