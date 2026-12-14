@@ -26,10 +26,10 @@ Better GitHub is a Chrome extension that enhances the GitHub experience. Inspire
 
 - **Feed Auto-Load** — On by default. Scroll near the bottom of `/feed` to load more posts. Turn it off under **Options → Home** to load more posts manually.
 
-- ~~**Better Top Repositories** — Auto-expand the "Top repositories" sidebar list and pin your favorite repos to the top. Works on the dashboard, feed page, and navigation drawer.~~ On GitHub’s new dashboard, use **Edit repositories** in the sidebar to choose your favorites. [GitHub changelog](https://github.blog/changelog/2026-11-20-pin-your-favorite-repositories-to-your-dashboard/)
+- **Better Top Repositories** — Auto-expand the "Top repositories" sidebar list and pin your favorite repos to the top. Works on the dashboard, feed page, and navigation drawer.
 
    <details>
-      <summary>Former extension UI</summary>
+      <summary>Screenshot</summary>
       <img src="docs/screenshots/better-top-repositories.png" alt="Better Top Repositories" width="300" />
    </details>
 

@@ -32,6 +32,52 @@ async function setFeature(context, key, enabled) {
   await worker.evaluate(([key, enabled]) => chrome.storage.local.set({ [key]: enabled }), [key, enabled]);
 }
 
+test("respects the saved Top repositories setting and pin order", async ({ page, context }) => {
+  const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
+  await worker.evaluate(() => chrome.storage.local.set({
+    "feature-better-top-repos": false,
+    "pinned-repos": ["demo/three", "demo/two"],
+  }));
+  await page.route("https://github.com/", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: `<div class="js-repos-container">
+        <ul class="js-dashboard-repos-list">
+          <li><a href="/demo/one">one</a></li>
+          <li><a href="/demo/two">two</a></li>
+        </ul>
+        <form class="js-more-repos-form"><button type="submit">Show more</button></form>
+      </div>
+      <script>
+        document.querySelector("form").onsubmit = (event) => {
+          event.preventDefault();
+          event.target.outerHTML = '<li><a href="/demo/three">three</a></li>';
+        };
+      </script>`,
+    }),
+  );
+  await page.goto("https://github.com/");
+  const options = await context.newPage();
+  await options.goto(new URL("options.html", worker.url()).href);
+  await options.locator("summary", { hasText: "Home" }).click();
+  const toggle = options.locator("label:has(#feature-better-top-repos)");
+  await expect(toggle.locator("input")).not.toBeChecked();
+  const links = page.locator("li a");
+  await expect(links).toHaveText(["one", "two"]);
+  await expect(page.locator(".better-github-pin-btn")).toHaveCount(0);
+  await toggle.click();
+  await expect(links).toHaveText(["three", "two", "one"]);
+  await toggle.click();
+  await expect(links).toHaveText(["one", "two", "three"], promptly);
+  await expect(page.locator(".better-github-pin-btn")).toHaveCount(0);
+  await toggle.click();
+  await expect(links).toHaveText(["three", "two", "one"], promptly);
+  await page.getByRole("button", { name: "Unpin repository" }).first().click();
+  await expect(links).toHaveText(["two", "one", "three"]);
+  await page.reload();
+  await expect(links).toHaveText(["two", "one", "three"]);
+});
+
 test("loads successive Feed pages and applies the auto-load toggle immediately", async ({
   page,
   context,

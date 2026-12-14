@@ -35,6 +35,7 @@ import { injectPRCollapseExpand } from "./features/pr-collapse-expand";
 import { injectContributorCard, cleanupContributorCard } from "./features/contributor-card";
 import { reserveInfoRowSkeletons } from "./lib/info-row-skeleton";
 import { applyPageMarker, syncListLayout } from "./lib/page-marker";
+import { cleanupBetterTopRepos, injectBetterTopRepos } from "./features/better-top-repos";
 import { injectTrendingLink } from "./features/trending-link";
 import { cleanupFeedPagination, observeFeedPagination } from "./features/feed-auto-load";
 
@@ -54,6 +55,7 @@ const FEATURE_KEYS = [
   "feature-default-sort",
   "feature-commit-tags",
   "feature-commit-diff-stats",
+  "feature-better-top-repos",
   "feature-trending-link",
   "feature-feed-auto-load",
   "feature-watch-fork-star-popup",
@@ -81,6 +83,7 @@ const FEATURE_CLASSES: Record<FeatureKey, string[]> = {
   "feature-commit-tags": ["better-github-commit-tag"],
   "feature-commit-diff-stats": ["better-github-commit-diff-stats", "bg-skeleton-pill--commit-diff"],
   "feature-feed-auto-load": [],
+  "feature-better-top-repos": [],
   "feature-trending-link": ["better-github-trending-nav"],
   "feature-watch-fork-star-popup": ["bg-wfs-popup"],
   "feature-pr-collapse-expand": ["better-github-toggle-tree", "better-github-collapse-expand"],
@@ -100,6 +103,7 @@ const FEATURE_CLEANUPS: Partial<Record<FeatureKey, () => void>> = {
   "feature-watch-fork-star-popup": cleanupWatchForkStarPopup,
   "feature-release-downloads-count": cleanupReleaseAssetDownloads,
   "feature-contributor-card": cleanupContributorCard,
+  "feature-better-top-repos": cleanupBetterTopRepos,
   "feature-feed-auto-load": cleanupFeedPagination,
 };
 
@@ -184,6 +188,9 @@ function injectFeature(key: FeatureKey): void {
       break;
     case "feature-commit-diff-stats":
       injectCommitDiffStats();
+      break;
+    case "feature-better-top-repos":
+      injectBetterTopRepos();
       break;
     case "feature-trending-link":
       injectTrendingLink();
