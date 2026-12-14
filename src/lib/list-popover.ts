@@ -91,7 +91,6 @@ export function attachHoverPreview(host: HTMLElement, load: () => Promise<Node[]
 
   host.addEventListener("mouseenter", schedulePreview);
   host.addEventListener("mouseleave", scheduleHide);
-  // A hydrated issue row can replace the counter under a stationary pointer.
   if (host.matches(":hover")) schedulePreview();
 
   return () => {

@@ -47,10 +47,6 @@
   "featDefaultSortDesc": {
     "message": "Sort PR and issue lists by recently updated instead of creation time."
   },
-  "featIssueCommentPreviewName": { "message": "Latest Issue Reply" },
-  "featIssueCommentPreviewDesc": {
-    "message": "Hover over an issue’s comment count to preview the latest reply."
-  },
   "featPrBranchNamesName": { "message": "PR Branch Names" },
   "featPrBranchNamesDesc": {
     "message": "Show the source branch and any non-default target. Click a branch to copy its name."
@@ -67,11 +63,7 @@
   },
   "featPrDiffStatsName": { "message": "PR Diff Stats" },
   "featPrDiffStatsDesc": {
-    "message": "Show additions, deletions, and file count (e.g. +223 −114 · 5 files) on the PR list. Requires a token."
-  },
-  "featPrFilePreviewName": { "message": "PR File Preview" },
-  "featPrFilePreviewDesc": {
-    "message": "Hover over PR diff stats to preview up to eight changed files. Requires PR Diff Stats."
+    "message": "Show additions, deletions, and file count on the PR list. Hover to preview up to 8 changed files. Requires a token."
   },
   "featPrLabelPositionName": { "message": "PR Label Position" },
   "featPrLabelPositionDesc": {
@@ -143,10 +135,6 @@
   "featCommitDiffStatsDesc": {
     "message": "Show additions, deletions, and file count (e.g. +223 −114 · 5 files) on the commits list page. Requires a token."
   },
-  "featCommitCompareName": { "message": "Compare Commits" },
-  "featCommitCompareDesc": {
-    "message": "Hover over a commit to select it as the base, then choose another commit to see the diff."
-  },
   "featActionFailureName": { "message": "Failed Workflow Steps" },
   "featActionFailureDesc": {
     "message": "Link failed workflow runs to the first failed step in the job log."
@@ -201,21 +189,6 @@
     "placeholders": { "error": { "content": "$1", "example": "Not Found" } }
   },
 
-  "compareSelectBase": {
-    "message": "Select $sha$ as the base for comparison",
-    "placeholders": { "sha": { "content": "$1", "example": "e423469" } }
-  },
-  "compareCancel": {
-    "message": "Cancel comparison from $sha$",
-    "placeholders": { "sha": { "content": "$1", "example": "e423469" } }
-  },
-  "compareCommits": {
-    "message": "Compare $base$ → $head$",
-    "placeholders": {
-      "base": { "content": "$1", "example": "e423469" },
-      "head": { "content": "$2", "example": "e3b121d" }
-    }
-  },
   "firstPRRelease": {
     "message": "First released in $tag$",
     "placeholders": { "tag": { "content": "$1", "example": "v1.22.0" } }

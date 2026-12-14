@@ -58,16 +58,12 @@ Better GitHub 是一个增强 GitHub 使用体验的 Chrome 插件，灵感源�
       <img src="docs/screenshots/pr-review-status.png" alt="PR Review 状态" width="430" />
    </details>
 
-- **PR Diff 统计** — 在 PR 列表的每一行展示新增行数、删除行数与变更文件数（例如 `+223 −114 · 5 files`）。需要 token。
+- **PR Diff 统计** — 在 PR 列表的每一行展示新增行数、删除行数与变更文件数（例如 `+223 −114 · 5 files`）。需要 token。悬停可预览前 8 个文件，点击文件名直达对应的 diff。
 
    <details>
       <summary>示例截图</summary>
       <img src="docs/screenshots/pr-commit-diff-stats.png" alt="PR Diff 统计" width="430" />
    </details>
-
-- **PR 变更文件预览** — 悬停 PR 差异统计可预览前 8 个文件，点击文件名直达对应的 diff。可以单独关闭预览，保留统计。
-
-- **Issue 最新回复预览** — 悬停 Issue 的评论数可预览最新回复，点击预览直达对应评论。
 
 - **PR Label 前置** — 将 PR 标签移到标题前方，提升可读性和浏览效率。
 
@@ -78,7 +74,7 @@ Better GitHub 是一个增强 GitHub 使用体验的 Chrome 插件，灵感源�
 
 ### PR 详情页
 
-- **PR 首次发布版本** — 在已合并 PR 的 **Merged** 旁显示首个包含合并提交的正式版本，点击版本号直达对应的 GitHub Release。
+- **PR 首次发布版本** — 在 PR 合并时间后显示首个包含该 PR 的正式版本，点击版本号直达对应的 GitHub Release。
 
 - **PR 快速 Approve** — 在 PR 详情页的 Reviewers 侧边栏添加"approve now"快捷按钮，快速通过 PR。需要 token。
 
@@ -109,8 +105,6 @@ Better GitHub 是一个增强 GitHub 使用体验的 Chrome 插件，灵感源�
 - **Actions 失败步骤** — 在失败的运行记录下显示首个失败步骤，点击直达对应日志。
 
 ### Commits
-
-- **比较两个提交** — 悬停提交行，点击比较图标选定起点。再点击另一行的比较图标，即可打开 GitHub 对比页面。再次点击起点或按 Esc 取消。
 
 - **Commit 标签显示** — 在 commits 列表页展示 git tag 标记，一眼看出哪些 commit 对应了 release 版本。
 
@@ -157,7 +151,6 @@ Better GitHub 是一个增强 GitHub 使用体验的 Chrome 插件，灵感源�
 
 - 最近提交 Commit Message 颜色
 - PR/Issue number copy
-- Files changed 文件树和讨论预览中，同名文件会显示能区分它们的最短路径。
 - 在文件中选中行号，点击行号旁的 **… → 复制路径和行号**，即可复制 `src/payment.ts:32-45` 这样的代码位置。
 
 ## 安装

@@ -356,15 +356,6 @@ a.better-github-review-popover-item:hover {
   margin-top: 4px;
 }
 
-/* Classic file labels reserve bold text width with a hidden ::before. */
-li[role="treeitem"] [data-bg-directory]::before {
-  content: attr(data-bg-directory);
-  visibility: visible !important;
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--fgColor-muted, #656d76);
-}
-
 .better-github-file-tree-diff-stats,
 .better-github-preview-file-stats {
   display: inline-flex;
@@ -680,37 +671,6 @@ file-tree button > .better-github-file-tree-diff-stats {
   cursor: not-allowed;
 }
 
-.better-github-commit-compare {
-  display: inline-grid;
-  place-items: center;
-  align-self: center;
-  margin-inline-start: auto;
-  flex: none;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  color: var(--fgColor-muted, #656d76);
-  background: transparent;
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  [data-testid="commit-row-item"]:not(:hover) .better-github-commit-compare[aria-pressed="false"]:not(:focus-visible) {
-    opacity: 0;
-  }
-}
-
-.better-github-commit-compare:hover {
-  background: var(--bgColor-neutral-muted, #afb8c133);
-}
-
-.better-github-commit-compare[aria-pressed="true"] {
-  color: var(--fgColor-accent, #0969da);
-  background: var(--bgColor-accent-muted, #ddf4ff);
-}
-
 /* Commit Tag Row */
 .better-github-commit-tag-row {
   display: flex;
@@ -751,20 +711,63 @@ file-tree button > .better-github-file-tree-diff-stats {
   text-decoration: none;
 }
 
+/* Keep the async release link out of the merge summary's line layout. */
+:is([data-component="PageHeader.Description"], .gh-header-meta):has(.better-github-pr-release) {
+  position: relative;
+}
+
+relative-time:has(+ .better-github-pr-release) {
+  anchor-name: --better-github-merge-time;
+}
+
 .better-github-pr-release {
+  position: absolute;
+  position-anchor: --better-github-merge-time;
+  left: anchor(right);
+  right: 0;
+  top: anchor(center);
+  transform: translateY(-50%);
+  container-type: inline-size;
+  display: flex;
+  pointer-events: none;
+}
+
+.better-github-pr-release > a {
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  max-width: min(280px, 100vw - 160px);
+  margin-inline-start: 10px;
+  min-width: 0;
+  max-width: 280px;
   font-size: 13px;
   font-weight: 500;
   color: var(--fgColor-accent, #0969da);
 }
 
-.better-github-pr-release > span {
+.better-github-pr-release > a::after {
+  content: attr(aria-label);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+@container (70px <= width < 180px) {
+  .better-github-pr-release > a::after {
+    content: attr(data-tag);
+  }
+}
+
+@container (width < 70px) {
+  .better-github-pr-release > a::after {
+    content: none;
+  }
+}
+
+@container (width < 24px) {
+  .better-github-pr-release > a {
+    display: none;
+  }
 }
 
 /* Releases Tab */
@@ -1137,27 +1140,4 @@ file-tree button > .better-github-file-tree-diff-stats {
   vertical-align: middle;
   background: var(--bgColor-muted, var(--color-canvas-subtle, #f6f8fa));
   animation: bg-wfs-skeleton-pulse 1.5s ease-in-out infinite;
-}
-
-.better-github-issue-comment {
-  display: block;
-  padding: 10px 12px;
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--fgColor-default, #1f2328);
-}
-
-.better-github-issue-comment:hover {
-  text-decoration: none;
-  background-color: var(--bgColor-muted, #f6f8fa);
-}
-
-.better-github-issue-comment > div {
-  display: -webkit-box;
-  margin-top: 4px;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 5;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-  white-space: pre-line;
 }

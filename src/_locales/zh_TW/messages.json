@@ -47,10 +47,6 @@
   "featDefaultSortDesc": {
     "message": "PR 和 Issue 清單依最近更新排序，而非建立時間。"
   },
-  "featIssueCommentPreviewName": { "message": "Issue 最新回覆預覽" },
-  "featIssueCommentPreviewDesc": {
-    "message": "將滑鼠移到 Issue 留言數可預覽最新回覆，點擊預覽直達該留言。"
-  },
   "featPrBranchNamesName": { "message": "PR 分支名稱" },
   "featPrBranchNamesDesc": {
     "message": "顯示來源分支，合併至非預設分支時一併顯示目標分支。點擊分支名稱即可複製。"
@@ -67,11 +63,7 @@
   },
   "featPrDiffStatsName": { "message": "PR 差異統計" },
   "featPrDiffStatsDesc": {
-    "message": "在 PR 清單上顯示新增、刪除行數和檔案數（如 +223 −114 · 5 files）。需要權杖。"
-  },
-  "featPrFilePreviewName": { "message": "PR 變更檔案預覽" },
-  "featPrFilePreviewDesc": {
-    "message": "將滑鼠移到 PR 差異統計可預覽前 8 個變更檔案。需開啟「PR 差異統計」。"
+    "message": "在 PR 清單顯示增刪行數和檔案數，將滑鼠移到統計上可預覽前 8 個變更檔案。需要權杖。"
   },
   "featPrLabelPositionName": { "message": "PR 標籤位置" },
   "featPrLabelPositionDesc": {
@@ -143,10 +135,6 @@
   "featCommitDiffStatsDesc": {
     "message": "在 Commits 清單頁顯示新增、刪除行數和檔案數（如 +223 −114 · 5 files）。需要權杖。"
   },
-  "featCommitCompareName": { "message": "比較兩個提交" },
-  "featCommitCompareDesc": {
-    "message": "將滑鼠移到提交列，點擊比較圖示選為起點，再選擇另一個提交查看差異。"
-  },
   "featActionFailureName": { "message": "Actions 失敗步驟" },
   "featActionFailureDesc": {
     "message": "在 Actions 清單中顯示首個失敗步驟，點擊直達對應日誌。"
@@ -201,21 +189,6 @@
     "placeholders": { "error": { "content": "$1", "example": "Not Found" } }
   },
 
-  "compareSelectBase": {
-    "message": "選擇 $sha$ 作為比較起點",
-    "placeholders": { "sha": { "content": "$1", "example": "e423469" } }
-  },
-  "compareCancel": {
-    "message": "取消從 $sha$ 開始的比較",
-    "placeholders": { "sha": { "content": "$1", "example": "e423469" } }
-  },
-  "compareCommits": {
-    "message": "比較 $base$ → $head$",
-    "placeholders": {
-      "base": { "content": "$1", "example": "e423469" },
-      "head": { "content": "$2", "example": "e3b121d" }
-    }
-  },
   "firstPRRelease": {
     "message": "首次發布於 $tag$",
     "placeholders": { "tag": { "content": "$1", "example": "v1.22.0" } }

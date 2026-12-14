@@ -1,7 +1,6 @@
 import type {
   ServiceWorkerRequest,
   ActionFailure,
-  IssueComment,
   ServiceWorkerResponse,
   PRBranchInfo,
   PRMerge,
@@ -85,30 +84,6 @@ function restHeaders(
   const headers: Record<string, string> = { Accept: accept };
   if (token) headers["Authorization"] = `Bearer ${token}`;
   return headers;
-}
-
-// Issue comments are ordered oldest first. The list count gives us the last
-// page directly at one comment per page, and changes the cache key on reply.
-function fetchIssueComment(
-  owner: string,
-  repo: string,
-  issue: number,
-  count: number,
-): Promise<IssueComment | null> {
-  return cachedFetch(`cache:issue-comment:${owner}/${repo}:${issue}:${count}`, async () => {
-    const url = `https://api.github.com/repos/${owner}/${repo}/issues/${issue}/comments?per_page=1&page=${count}`;
-    const response = await fetch(url, {
-      headers: restHeaders(await getToken(), "application/vnd.github.text+json"),
-    });
-    if (!response.ok) throw new Error(`Issue comments request returned ${response.status}`);
-    const [comment] = await response.json();
-    if (!comment) return null;
-    return {
-      author: comment.user?.login ?? "",
-      text: comment.body_text.slice(0, 600),
-      url: comment.html_url,
-    };
-  });
 }
 
 interface WorkflowJob {
@@ -1143,11 +1118,6 @@ async function handleMessage(
   request: ServiceWorkerRequest,
 ): Promise<ServiceWorkerResponse<unknown>> {
   switch (request.type) {
-    case "FETCH_ISSUE_COMMENT":
-      return {
-        ok: true,
-        data: await fetchIssueComment(request.owner, request.repo, request.issue, request.count),
-      };
     case "FETCH_ACTION_FAILURE":
       return { ok: true, data: await fetchActionFailure(request.owner, request.repo, request.runId) };
     case "FETCH_PR_BRANCHES":

@@ -58,16 +58,12 @@ Better GitHub is a Chrome extension that enhances the GitHub experience. Inspire
       <img src="docs/screenshots/pr-review-status.png" alt="PR Review Status" width="430" />
    </details>
 
-- **PR Diff Stats** — Show additions, deletions, and changed file count (e.g. `+223 −114 · 5 files`) on each row of the PR list. Requires a token.
+- **PR Diff Stats** — Show additions, deletions, and changed file count (e.g. `+223 −114 · 5 files`) on each row of the PR list. Requires a token. Hover to preview up to eight files and click a file to jump to its diff.
 
    <details>
       <summary>Screenshot</summary>
       <img src="docs/screenshots/pr-commit-diff-stats.png" alt="PR Diff Stats" width="430" />
    </details>
-
-- **PR File Preview** — Hover over PR diff stats to preview up to eight files and click a file to jump to its diff. The preview can be turned off while keeping the stats.
-
-- **Latest Issue Reply** — Hover over an issue’s comment count to preview the latest reply and open its permalink.
 
 - **PR Label Position** — Move labels to the front of PR titles for better visibility and scanning.
 
@@ -78,7 +74,7 @@ Better GitHub is a Chrome extension that enhances the GitHub experience. Inspire
 
 ### PR details
 
-- **First PR Release** — On merged PRs, click the version next to **Merged** to open the first stable GitHub Release whose history includes the merge commit.
+- **First PR Release** — Click the version after the merge time to open the first stable GitHub Release that includes the PR.
 
 - **PR Approve Now** — Add an "approve now" shortcut to the Reviewers sidebar on PR detail pages for quick approval. Requires a token.
 
@@ -109,8 +105,6 @@ Better GitHub is a Chrome extension that enhances the GitHub experience. Inspire
 - **Actions failures** — Failed runs show a link to the first failed step in the job log.
 
 ### Commits
-
-- **Compare Commits** — Hover over a commit and click the compare icon to set the base. Click the icon on another commit to open GitHub’s comparison. Click the base again or press Esc to cancel.
 
 - **Commit Tags** — Show git tags as badges on the commits list page, so you can instantly see which commits are tagged releases.
 
@@ -157,7 +151,6 @@ A few small features have little impact on the page experience. To avoid adding 
 
 - Recent Commit Message Color
 - Copy PR/Issue numbers
-- Files changed and review previews show the shortest distinguishing path for files with the same name.
 - Select lines in a file and choose **Copy path with line numbers** in the line menu to copy a location like `src/payment.ts:32-45`.
 
 ## Installation

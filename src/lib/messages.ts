@@ -1,9 +1,3 @@
-export interface IssueComment {
-  author: string;
-  text: string;
-  url: string;
-}
-
 export interface ActionFailure {
   jobId: number;
   job: string;
@@ -132,7 +126,6 @@ export interface ContributorInfo {
 }
 
 export type ServiceWorkerRequest =
-  | { type: "FETCH_ISSUE_COMMENT"; owner: string; repo: string; issue: number; count: number }
   | { type: "FETCH_ACTION_FAILURE"; owner: string; repo: string; runId: string }
   | { type: "FETCH_PR_BRANCHES"; owner: string; repo: string; prNumbers: number[]; state: string; page: number }
   | { type: "FETCH_PR_CONFLICT_STATUSES"; owner: string; repo: string; prNumbers: number[] }

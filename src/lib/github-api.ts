@@ -1,7 +1,6 @@
 import type {
   ServiceWorkerRequest,
   ActionFailure,
-  IssueComment,
   PRBranchInfo,
   PRMerge,
   PRConflictStatus,
@@ -80,10 +79,6 @@ export async function fetchContributorInfo(
     console.error("[Better GitHub] Failed to fetch contributor info:", err);
     return null;
   }
-}
-
-export function fetchIssueComment(owner: string, repo: string, issue: number, count: number) {
-  return sendMessage<IssueComment | null>({ type: "FETCH_ISSUE_COMMENT", owner, repo, issue, count });
 }
 
 export async function fetchActionFailure(owner: string, repo: string, runId: string) {

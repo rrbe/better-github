@@ -238,51 +238,6 @@ test("shows diff stats after hydration and after in-page commit pagination", asy
   );
 });
 
-test("compares commits in click order across history pages and clears a cancelled base", async ({
-  page,
-  context,
-}) => {
-  await stubCommitStats(context);
-  const row = (sha) => `<li data-testid="commit-row-item">
-    <h4><a href="${repo}/commit/${sha}">Commit ${sha[0]}</a></h4>
-    <div><div><button>Copy</button><a data-testid="commit-row-browse-repo" href="${repo}/tree/${sha}">Browse</a></div></div>
-  </li>`;
-  const base = "b".repeat(40);
-  const head = "a".repeat(40);
-  await openFixture(page, "commits/main/", `<ul>${row(base)}</ul>`);
-  const button = page.getByRole("button", { name: /comparison/ });
-  await expect(button).toHaveCSS("opacity", "0");
-  await page.getByRole("heading", { name: "Commit b" }).hover();
-  await expect(button).toHaveCSS("opacity", "1");
-  await button.click();
-  await page.mouse.move(0, 0);
-  await expect(button).toHaveAttribute("aria-pressed", "true");
-  await expect(button).toHaveCSS("opacity", "1");
-  await page.keyboard.press("Escape");
-  await expect(button).toHaveAttribute("aria-pressed", "false");
-  await button.click();
-  await button.click();
-  await expect(button).toHaveAttribute("aria-pressed", "false");
-
-  await button.click();
-  await setFeature(context, "feature-commit-compare", false);
-  await expect(button).toHaveCount(0, promptly);
-  await expect(page.getByRole("button", { name: "Copy" })).toBeVisible();
-  await setFeature(context, "feature-commit-compare", true);
-  await expect(button).toHaveAttribute("aria-pressed", "false", promptly);
-  await button.click();
-  await page.evaluate((next) => {
-    history.pushState(null, "", "/rrbe/better-github/commits/main?after=cursor");
-    document.querySelector("ul").innerHTML = next;
-  }, row(head));
-  const compare = page.getByRole("button", { name: "Compare bbbbbbb → aaaaaaa" });
-  await expect(compare).toBeVisible(promptly);
-  const url = `https://github.com${repo}/compare/${base}..${head}`;
-  await page.route(url, (route) => route.fulfill({ contentType: "text/html", body: "Diff" }));
-  await compare.click();
-  await expect(page).toHaveURL(url);
-});
-
 async function openPRList(page, context, headRefName = "fix/config") {
   let fileRequests = 0;
   const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
@@ -368,13 +323,6 @@ test("previews files on hover and preserves the link to all changes", async ({ p
   await page.mouse.move(0, 0);
   await expect(file).toBeHidden();
   expect(fileRequests()).toBe(1);
-  await setFeature(context, "feature-pr-file-preview", false);
-  const popover = page.locator('[data-bg-info-row-item="diff"] .better-github-list-popover');
-  await expect(popover).toHaveCount(0, promptly);
-  await expect(stats).toHaveAttribute("href", changes);
-  await stats.hover();
-  await setFeature(context, "feature-pr-file-preview", true);
-  await expect(file).toBeVisible(promptly);
   await setFeature(context, "feature-pr-diff-stats", false);
   await expect(stats).toHaveCount(0, promptly);
   await expect(file).toHaveCount(0);
@@ -439,64 +387,6 @@ test("copying either branch keeps the diff stats in place", async ({ page, conte
   }
 });
 
-test("requests only the latest issue comment on hover", async ({ page, context }) => {
-  const requests = [];
-  const url = `https://github.com${repo}/issues/7#issuecomment-31`;
-  await context.route("https://api.github.com/**/comments?*", (route) => {
-    requests.push(route.request().url());
-    return route.fulfill({
-      json: [{ user: { login: "lee" }, body_text: "Fixed in #8", html_url: url }],
-    });
-  });
-  await openFixture(
-    page,
-    "issues?q=is%3Aissue+sort%3Aupdated-desc",
-    `${nav}<ul><li><h4><a href="${repo}/issues/7">Issue title</a></h4>
-      <div><svg class="octicon-comment" aria-label="31 comments"></svg>31</div>
-    </li></ul>`,
-  );
-  await expect(page.locator(releases)).toBeVisible();
-  expect(requests).toEqual([]);
-  await page.locator(".octicon-comment").hover();
-  const reply = page.getByRole("link", { name: /@lee.*Fixed in #8/ });
-  await expect(reply).toHaveAttribute("href", url);
-  await reply.hover();
-  expect(requests).toEqual([`https://api.github.com/repos${repo}/issues/7/comments?per_page=1&page=31`]);
-  await setFeature(context, "feature-issue-comment-preview", false);
-  await expect(page.locator(".better-github-list-popover")).toHaveCount(0, promptly);
-  await expect(page.locator(".octicon-comment")).toBeVisible();
-  await setFeature(context, "feature-issue-comment-preview", true);
-  await page.locator(".octicon-comment").hover();
-  await expect(reply).toBeVisible(promptly);
-  expect(requests).toHaveLength(1);
-});
-
-test("disambiguates file and conversation paths with directory totals disabled", async ({
-  page,
-  context,
-}) => {
-  const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
-  await worker.evaluate(() => chrome.storage.local.set({ "feature-pr-file-tree-diff-stats": false }));
-  const file = (dir) => `<li role="treeitem" data-tree-entry-type="file">
-    <span hidden data-filterable-item-text>src/${dir}/sbom/workspace.rs</span>
-    <a href="#diff-${dir}"><span class="ActionList-item-label">workspace.rs</span></a></li>`;
-  await openFixture(
-    page,
-    "pull/65/files",
-    `<main><style>.ActionList-item-label::before { visibility: hidden !important }</style>
-      <file-tree><ul>${file("cli")}${file("tests")}</ul></file-tree>
-      <div id="conversations-menu"></div></main>`,
-  );
-  const label = page.locator(".ActionList-item-label").first();
-  await expect(label).toHaveAttribute("data-bg-directory", "cli/sbom/");
-  expect(await label.evaluate((el) => getComputedStyle(el, "::before").visibility)).toBe("visible");
-  await page.locator("#conversations-menu").evaluate((menu) => {
-    menu.innerHTML = `<a class="js-conversations-menu-item">
-      <div class="select-menu-item-text color-fg-muted">.../tests/sbom/workspace.rs</div></a>`;
-  });
-  await expect(page.locator(".select-menu-item-text")).toHaveText("tests/sbom/workspace.rs", promptly);
-});
-
 test("copies a file location from the line menu on a branch with a slash", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"], {
     origin: "https://github.com",
@@ -555,7 +445,12 @@ test("links a merged PR to its first release and respects the setting without a 
     `<react-app app-name="repo" initial-path="${repo}/${path}">
        <script type="application/json" data-target="react-app.embeddedData">${JSON.stringify(data)}</script>
        <div style="height: 150vh"></div>
-       <div data-component="PageHeader.Description"><span data-status="pullMerged">Merged</span></div>
+       <div data-component="PageHeader.Description" style="display:flex;gap:8px">
+         <div><span data-status="pullMerged">Merged</span></div>
+         <div style="display:flex;flex:1;flex-wrap:wrap;gap:4px;align-items:center;line-height:21px">
+           <span>rrbe added 2 commits to main</span><relative-time>2 weeks ago</relative-time>
+         </div>
+       </div>
        <div data-component="PH_LeadingVisual"><span data-status="pullMerged">Merged</span></div>
      </react-app>`,
   );
@@ -565,8 +460,17 @@ test("links a merged PR to its first release and respects the setting without a 
   await setFeature(context, "feature-pr-release", true);
   await expect(page.getByText("Merged").first()).not.toBeInViewport();
   expect(requests).toEqual([]);
+  const time = page.locator("relative-time");
+  const layout = () =>
+    time.evaluate((el) => {
+      const { left, right, top } = el.getBoundingClientRect();
+      return { left, right, top: top + window.scrollY, rowHeight: el.parentElement.offsetHeight };
+    });
+  const before = await layout();
   await page.getByText("Merged").first().scrollIntoViewIfNeeded();
   await expect(badge).toHaveAttribute("href", `${repo}/releases/tag/v1.22.0`, promptly);
+  expect(await layout()).toEqual(before);
+  expect((await badge.boundingBox()).x).toBeGreaterThan(before.right);
   await setFeature(context, "feature-pr-release", false);
   await expect(badge).toHaveCount(0, promptly);
   await expect(page.getByText("Merged")).toHaveCount(2);

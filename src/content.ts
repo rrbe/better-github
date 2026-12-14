@@ -2,10 +2,6 @@ import { onPageReady, startNavigation } from "./lib/navigation";
 import { initLocale, setLocale, LOCALE_KEY, type LocalePref } from "./lib/i18n";
 import { cleanupActionFailures, injectActionFailures } from "./features/action-failure";
 import { injectPRBranchNames } from "./features/pr-branch-names";
-import {
-  cleanupIssueCommentPreviews,
-  injectIssueCommentPreviews,
-} from "./features/issue-comment-preview";
 import { setupFileLocationCopy } from "./features/copy-file-location";
 import { injectNumberCopy } from "./features/number-copy";
 import {
@@ -14,7 +10,7 @@ import {
 } from "./features/pr-conflict-indicator";
 import { injectPRReviewStatus } from "./features/pr-review-status";
 import { cleanupPRRelease, injectPRRelease } from "./features/pr-release";
-import { cleanupPRDiffStats, injectPRDiffStats, setPRFilePreviews } from "./features/pr-diff-stats";
+import { cleanupPRDiffStats, injectPRDiffStats } from "./features/pr-diff-stats";
 import {
   injectPRFileTreeDiffStats,
   cleanupPRFileTreeDiffStats,
@@ -30,7 +26,6 @@ import { injectPRApproveNow } from "./features/pr-approve-now";
 import { applyDefaultSort } from "./features/default-sort";
 import { injectCommitTags } from "./features/commit-tags";
 import { injectCommitDiffStats } from "./features/commit-diff-stats";
-import { cleanupCommitCompare, injectCommitCompare } from "./features/commit-compare";
 import {
   cleanupWatchForkStarPopup,
   injectWatchForkStarPopup,
@@ -43,7 +38,6 @@ import { injectTrendingLink } from "./features/trending-link";
 import { cleanupFeedPagination, observeFeedPagination } from "./features/feed-auto-load";
 
 const FEATURE_KEYS = [
-  "feature-issue-comment-preview",
   "feature-pr-branch-names",
   "feature-pr-conflict-indicator",
   "feature-pr-review-status",
@@ -53,13 +47,11 @@ const FEATURE_KEYS = [
   "feature-action-failure",
   "feature-release-tab",
   "feature-release-downloads-count",
-  "feature-pr-file-preview",
   "feature-pr-label-position",
   "feature-pr-approve-now",
   "feature-default-sort",
   "feature-commit-tags",
   "feature-commit-diff-stats",
-  "feature-commit-compare",
   "feature-trending-link",
   "feature-feed-auto-load",
   "feature-watch-fork-star-popup",
@@ -72,14 +64,12 @@ type FeatureKey = (typeof FEATURE_KEYS)[number];
 // CSS classes used by each feature's injected elements
 const FEATURE_CLASSES: Record<FeatureKey, string[]> = {
   "feature-action-failure": ["better-github-action-failure"],
-  "feature-issue-comment-preview": [],
   "feature-pr-file-tree-diff-stats": ["better-github-file-tree-diff-stats"],
   "feature-pr-branch-names": ["better-github-branch-badge", "bg-skeleton-pill--branch"],
   "feature-pr-conflict-indicator": ["better-github-conflict-indicator"],
   "feature-pr-review-status": ["better-github-review-status"],
   "feature-pr-release": ["better-github-pr-release"],
   "feature-pr-diff-stats": ["better-github-diff-stats", "bg-skeleton-pill--pr-diff"],
-  "feature-pr-file-preview": [],
   "feature-release-tab": ["better-github-releases-tab"],
   "feature-release-downloads-count": ["better-github-asset-downloads"],
   "feature-pr-label-position": ["better-github-label-prefix"],
@@ -87,7 +77,6 @@ const FEATURE_CLASSES: Record<FeatureKey, string[]> = {
   "feature-default-sort": [],
   "feature-commit-tags": ["better-github-commit-tag"],
   "feature-commit-diff-stats": ["better-github-commit-diff-stats", "bg-skeleton-pill--commit-diff"],
-  "feature-commit-compare": ["better-github-commit-compare"],
   "feature-feed-auto-load": [],
   "feature-trending-link": ["better-github-trending-nav"],
   "feature-watch-fork-star-popup": ["bg-wfs-popup"],
@@ -100,10 +89,7 @@ const FEATURE_CLASSES: Record<FeatureKey, string[]> = {
 // elements by class.
 const FEATURE_CLEANUPS: Partial<Record<FeatureKey, () => void>> = {
   "feature-action-failure": cleanupActionFailures,
-  "feature-commit-compare": cleanupCommitCompare,
-  "feature-issue-comment-preview": cleanupIssueCommentPreviews,
   "feature-pr-diff-stats": cleanupPRDiffStats,
-  "feature-pr-file-preview": () => setPRFilePreviews(false),
   "feature-pr-release": cleanupPRRelease,
   "feature-pr-file-tree-diff-stats": cleanupPRFileTreeDiffStats,
   "feature-pr-conflict-indicator": cleanupPRConflictIndicator,
@@ -157,9 +143,6 @@ function injectFeature(key: FeatureKey): void {
     case "feature-action-failure":
       injectActionFailures();
       break;
-    case "feature-issue-comment-preview":
-      injectIssueCommentPreviews();
-      break;
     case "feature-pr-file-tree-diff-stats":
       injectPRFileTreeDiffStats();
       break;
@@ -177,9 +160,6 @@ function injectFeature(key: FeatureKey): void {
       break;
     case "feature-pr-diff-stats":
       injectPRDiffStats();
-      break;
-    case "feature-pr-file-preview":
-      setPRFilePreviews(true);
       break;
     case "feature-release-tab":
       injectReleasesTab();
@@ -201,9 +181,6 @@ function injectFeature(key: FeatureKey): void {
       break;
     case "feature-commit-diff-stats":
       injectCommitDiffStats();
-      break;
-    case "feature-commit-compare":
-      injectCommitCompare();
       break;
     case "feature-trending-link":
       injectTrendingLink();
@@ -266,8 +243,6 @@ onPageReady(async () => {
   // — avoids layout-shift "flash" when real badges arrive.
   reserveInfoRowSkeletons(flags);
 
-  // File name disambiguation shares the tree observer even with totals off.
-  if (!flags["feature-pr-file-tree-diff-stats"]) injectPRFileTreeDiffStats(false);
   for (const key of FEATURE_KEYS) {
     if (flags[key]) {
       injectFeature(key);

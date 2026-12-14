@@ -6,6 +6,7 @@ import { isReactReady } from "../lib/react-ready";
 import { TAG_ICON } from "./commit-tags";
 
 const BADGE = "better-github-pr-release";
+const HEADER = '[data-component="PageHeader.Description"], .gh-header-meta';
 let current: { status: Element; path: string; observer: IntersectionObserver } | null = null;
 
 function readMerge(status: Element, number: number): PRMerge | undefined {
@@ -47,7 +48,7 @@ export function injectPRRelease(): void {
   const path = location.pathname;
   if (current?.status === status && current.path === path) return;
   cleanupPRRelease();
-  status.parentElement?.querySelector(`.${BADGE}`)?.remove();
+  status.closest(HEADER)?.querySelector(`.${BADGE}`)?.remove();
   const observer = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting || current?.observer !== observer) return;
     observer.disconnect();
@@ -62,12 +63,16 @@ async function showRelease(info: RepoInfo, number: number, request: NonNullable<
   const tag = await fetchPRRelease(info.owner, info.repo, number, readMerge(status, number));
   if (!tag || current !== request || !status.isConnected || path !== location.pathname) return;
 
+  const time = status.closest(HEADER)?.querySelector("relative-time");
+  if (!time) return;
+  const slot = document.createElement("span");
+  slot.className = BADGE;
   const link = document.createElement("a");
-  link.className = BADGE;
   link.href = `/${info.owner}/${info.repo}/releases/tag/${encodeURIComponent(tag)}`;
+  link.title = t("firstPRRelease", tag);
+  link.setAttribute("aria-label", link.title);
   link.innerHTML = TAG_ICON;
-  const label = document.createElement("span");
-  label.textContent = t("firstPRRelease", tag);
-  link.append(label);
-  status.after(link);
+  link.dataset.tag = tag;
+  slot.append(link);
+  time.after(slot);
 }

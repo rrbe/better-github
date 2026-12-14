@@ -9,26 +9,12 @@ import { clearSkeletons } from "../lib/info-row-skeleton";
 import { t } from "../lib/i18n";
 
 const BADGE_CLASS = "better-github-diff-stats";
-let previewsEnabled = false;
-let previews = new WeakMap<HTMLElement, { load: () => Promise<Node[]>; detach?: () => void }>();
-
-function updatePreviews(enabled: boolean): void {
-  for (const host of document.querySelectorAll<HTMLElement>('[data-bg-info-row-item="diff"]')) {
-    const preview = previews.get(host);
-    if (!preview) continue;
-    preview.detach?.();
-    preview.detach = enabled ? attachHoverPreview(host, preview.load) : undefined;
-  }
-}
-
-export function setPRFilePreviews(enabled: boolean): void {
-  if (previewsEnabled === enabled) return;
-  previewsEnabled = enabled;
-  updatePreviews(enabled);
-}
+let previews = new WeakMap<HTMLElement, () => void>();
 
 export function cleanupPRDiffStats(): void {
-  if (previewsEnabled) updatePreviews(false);
+  for (const host of document.querySelectorAll<HTMLElement>('[data-bg-info-row-item="diff"]')) {
+    previews.get(host)?.();
+  }
   previews = new WeakMap();
 }
 
@@ -96,10 +82,7 @@ export async function injectPRDiffStats(): Promise<void> {
         }
         return rows;
       };
-      previews.set(wrapper, {
-        load,
-        detach: previewsEnabled ? attachHoverPreview(wrapper, load) : undefined,
-      });
+      previews.set(wrapper, attachHoverPreview(wrapper, load));
       insertInfoRowItem(row, "diff", wrapper);
     }
   } finally {
