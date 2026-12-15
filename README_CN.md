@@ -122,7 +122,7 @@ Better GitHub 是一个增强 GitHub 使用体验的 Chrome 插件，灵感源�
 
 ### 仓库页面
 
-- **Release 资源下载量** — 显示每个 Release 资源的下载次数，包括 GitHub 可能留空的零下载资源。GitHub 原生下载量仍在灰度中；如果页面同时出现两份下载量，可在扩展选项中关闭此功能。
+- **Release 资源下载量** — 补全 GitHub 未显示的资源下载次数，包括下载次数为 0 的资源。
 
 - **Releases Tab** — 在仓库导航栏添加 Releases 标签页，快速访问。
 

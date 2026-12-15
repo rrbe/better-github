@@ -48,6 +48,12 @@ export function parseAssetHref(
   return { tag: decode(segments.join("/")), name: decode(nameSeg) };
 }
 
+function findUncountedRow(link: HTMLAnchorElement): HTMLLIElement | null {
+  const row = link.closest("li");
+  if (!row || row.querySelector(`.${BADGE_CLASS}, span > svg.octicon-download`)) return null;
+  return row;
+}
+
 function findNameColumn(link: Element, row: Element): HTMLElement | null {
   for (const child of Array.from(row.children)) {
     if (child.contains(link)) return child as HTMLElement;
@@ -104,8 +110,8 @@ async function injectTag(
     const count = counts.get(name);
     if (count === undefined) continue;
 
-    const row = link.closest("li");
-    if (!row || row.querySelector(`.${BADGE_CLASS}`)) continue;
+    const row = findUncountedRow(link);
+    if (!row) continue;
 
     const nameColumn = findNameColumn(link, row);
     if (nameColumn) nameColumn.appendChild(buildBadge(count, href));
@@ -121,6 +127,7 @@ async function processVisibleAssets(info: RepoInfo, activeRun: number): Promise<
   const byTag = new Map<string, PendingAsset[]>();
   for (const link of links) {
     link.dataset.bgDlSeen = "1";
+    if (!findUncountedRow(link)) continue;
     const href = link.getAttribute("href");
     const parsed = parseAssetHref(href, info.owner, info.repo);
     if (!href || !parsed) continue;

@@ -153,7 +153,7 @@
   },
   "featReleaseDownloadsName": { "message": "Release 資源下載次數" },
   "featReleaseDownloadsDesc": {
-    "message": "顯示每個 Release 資源的下載次數。GitHub 灰度期間可能同時顯示原生下載次數，如有重複可關閉此功能。"
+    "message": "補上 GitHub 未顯示的 Release 資源下載次數。"
   },
   "featWatchForkStarName": { "message": "Watch/Fork/Star 彈出視窗" },
   "featWatchForkStarDesc": {

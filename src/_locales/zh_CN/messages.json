@@ -153,7 +153,7 @@
   },
   "featReleaseDownloadsName": { "message": "Release 资源下载量" },
   "featReleaseDownloadsDesc": {
-    "message": "显示每个 Release 资源的下载次数。GitHub 灰度期间可能同时显示原生下载量，如有重复可关闭此功能。"
+    "message": "补全 GitHub 未显示的 Release 资源下载次数。"
   },
   "featWatchForkStarName": { "message": "Watch/Fork/Star 弹窗" },
   "featWatchForkStarDesc": {

@@ -11,8 +11,10 @@ import {
 vi.mock("../lib/github-api");
 
 const BADGE = ".better-github-asset-downloads";
+const NATIVE_COUNT =
+  '<span>11 <svg aria-label="Download" class="octicon octicon-download"></svg></span>';
 
-function assetRow(tag: string, name: string): string {
+function assetRow(tag: string, name: string, count = ""): string {
   return `
     <li class="Box-row d-flex flex-column flex-md-row">
       <div class="d-flex flex-justify-start flex-items-center col-12 col-lg-6">
@@ -20,7 +22,7 @@ function assetRow(tag: string, name: string): string {
           <span class="Truncate-text text-bold">${name}</span>
         </a>
       </div>
-      <div><span class="size">1.9 KB</span></div>
+      <div>${count}<span class="size">1.9 KB</span></div>
     </li>
   `;
 }
@@ -68,6 +70,44 @@ describe("release asset downloads", () => {
     expect(badge.title).toBe("Downloaded 0 times");
     expect(badge.getAttribute("href")).toBe("/owner/repo/releases/download/v1.0.0/app.zip");
     expect(badge.parentElement?.lastElementChild).toBe(badge);
+  });
+
+  it("skips the release request when GitHub shows all download counts", async () => {
+    document.body.innerHTML = `<ul>${assetRow("v1", "app.zip", NATIVE_COUNT)}</ul>`;
+    vi.mocked(fetchReleaseDownloads).mockResolvedValue([]);
+
+    await injectReleaseAssetDownloads();
+
+    expect(fetchReleaseDownloads).not.toHaveBeenCalled();
+    expect(document.querySelector(".octicon-download")).not.toBeNull();
+    expect(document.querySelector(BADGE)).toBeNull();
+  });
+
+  it("fills only missing counts within the same release, including zero", async () => {
+    document.body.innerHTML = `<ul>${assetRow("v1", "a.zip", NATIVE_COUNT)}${assetRow("v1", "b.zip")}</ul>`;
+    vi.mocked(fetchReleaseDownloads).mockResolvedValue([
+      { tag: "v1", name: "a.zip", downloadCount: 11 },
+      { tag: "v1", name: "b.zip", downloadCount: 0 },
+    ]);
+
+    await injectReleaseAssetDownloads();
+
+    expect(fetchReleaseDownloads).toHaveBeenCalledTimes(1);
+    expect(document.querySelector(`li:first-child ${BADGE}`)).toBeNull();
+    expect(document.querySelector(`li:last-child ${BADGE}`)?.textContent).toBe("0");
+  });
+
+  it("keeps a native count that appears while fetching", async () => {
+    document.body.innerHTML = `<ul>${assetRow("v1", "app.zip")}</ul>`;
+    vi.mocked(fetchReleaseDownloads).mockResolvedValue([
+      { tag: "v1", name: "app.zip", downloadCount: 11 },
+    ]);
+
+    const injection = injectReleaseAssetDownloads();
+    document.querySelector(".size")!.insertAdjacentHTML("beforebegin", NATIVE_COUNT);
+    await injection;
+
+    expect(document.querySelector(BADGE)).toBeNull();
   });
 
   it("groups visible assets by release tag", async () => {

@@ -122,7 +122,7 @@ Better GitHub is a Chrome extension that enhances the GitHub experience. Inspire
 
 ### Repository
 
-- **Release Asset Downloads** — Show the download count for every release asset, including zero-download assets that GitHub may leave blank. GitHub's native counts are still rolling out; disable this feature in the extension options if both counts appear.
+- **Release Asset Downloads** — Fill in download counts that GitHub leaves blank, including assets with zero downloads.
 
 - **Releases Tab** — Add a Releases tab to the repository navigation bar for quick access.
 
