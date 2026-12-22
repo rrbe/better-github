@@ -141,7 +141,7 @@
   },
   "featCommitDiffStatsName": { "message": "Commit Diff Stats" },
   "featCommitDiffStatsDesc": {
-    "message": "Show additions, deletions, and file count (e.g. +223 −114 · 5 files) on the commits list page. Requires a token."
+    "message": "Show additions, deletions, and changed file counts for each commit in repositories and pull requests (e.g. +223 −114 · 5 files). Requires a token."
   },
   "featActionFailureName": { "message": "Failed Workflow Steps" },
   "featActionFailureDesc": {

@@ -192,6 +192,15 @@ describe("isCommitsListPage", () => {
     expect(isCommitsListPage()).toBe(true);
   });
 
+  it("matches the PR Commits tab but not a single PR commit", () => {
+    setUrl(`${GH}/owner/repo/pull/42/commits`);
+    expect(isCommitsListPage()).toBe(true);
+    setUrl(`${GH}/owner/repo/pull/42/commits/?after=page1`);
+    expect(isCommitsListPage()).toBe(true);
+    setUrl(`${GH}/owner/repo/pull/42/commits/abc123`);
+    expect(isCommitsListPage()).toBe(false);
+  });
+
   it("rejects a single commit page", () => {
     setUrl(`${GH}/owner/repo/commit/abc123`);
     expect(isCommitsListPage()).toBe(false);

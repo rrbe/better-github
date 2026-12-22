@@ -26,7 +26,7 @@ import { injectFileAgeColor } from "./features/file-age-color";
 import { injectPRApproveNow } from "./features/pr-approve-now";
 import { applyDefaultSort } from "./features/default-sort";
 import { injectCommitTags } from "./features/commit-tags";
-import { injectCommitDiffStats } from "./features/commit-diff-stats";
+import { cleanupCommitDiffStats, injectCommitDiffStats } from "./features/commit-diff-stats";
 import {
   cleanupWatchForkStarPopup,
   injectWatchForkStarPopup,
@@ -95,6 +95,7 @@ const FEATURE_CLASSES: Record<FeatureKey, string[]> = {
 // elements by class.
 const FEATURE_CLEANUPS: Partial<Record<FeatureKey, () => void>> = {
   "feature-action-failure": cleanupActionFailures,
+  "feature-commit-diff-stats": cleanupCommitDiffStats,
   "feature-pr-diff-stats": cleanupPRDiffStats,
   "feature-pr-release": cleanupPRRelease,
   "feature-pr-file-tree-diff-stats": cleanupPRFileTreeDiffStats,

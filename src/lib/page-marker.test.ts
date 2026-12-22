@@ -10,6 +10,8 @@ describe("detectPageMarker", () => {
   it("marks the commits list page", () => {
     expect(detectPageMarker("/owner/repo/commits")).toBe("commits-list");
     expect(detectPageMarker("/owner/repo/commits/main")).toBe("commits-list");
+    expect(detectPageMarker("/owner/repo/pull/42/commits")).toBe("commits-list");
+    expect(detectPageMarker("/owner/repo/pull/42/commits/abc123")).toBeNull();
   });
 
   it("does not mark a single PR or unrelated pages", () => {

@@ -113,7 +113,7 @@ Better GitHub is a Chrome extension that enhances the GitHub experience. Inspire
       <img src="docs/screenshots/commit-tags.png" alt="Commit Tags" width="300" />
    </details>
 
-- **Commit Diff Stats** — Show additions, deletions, and changed file count (e.g. `+223 −114 · 5 files`) on each row of the commits list page. Requires a token.
+- **Commit Diff Stats** — See additions, deletions, and changed file counts (e.g. `+223 −114 · 5 files`) for each commit in a repository’s history or a pull request’s Commits tab. Requires a token.
 
    <details>
       <summary>Screenshot</summary>

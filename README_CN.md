@@ -113,7 +113,7 @@ Better GitHub 是一个增强 GitHub 使用体验的 Chrome 插件，灵感源�
       <img src="docs/screenshots/commit-tags.png" alt="Commit 标签显示" width="300" />
    </details>
 
-- **Commit Diff 统计** — 在 commits 列表页的每一行展示新增行数、删除行数与变更文件数（例如 `+223 −114 · 5 files`）。需要 token。
+- **Commit Diff 统计** — 在仓库和 PR 的提交列表中，显示每次提交的新增行数、删除行数和变更文件数（例如 `+223 −114 · 5 个文件`）。需要 token。
 
    <details>
       <summary>示例截图</summary>

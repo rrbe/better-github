@@ -284,6 +284,47 @@ test("shows diff stats after hydration and after in-page commit pagination", asy
   );
 });
 
+test("loads PR commit stats as rows come into view and respects the commit stats toggle", async ({
+  page,
+  context,
+}) => {
+  await stubCommitStats(context);
+  const queries = [];
+  context.on("request", (request) => {
+    if (request.url() === "https://api.github.com/graphql") {
+      queries.push(request.postDataJSON().query);
+    }
+  });
+  const row = (id) => {
+    const href = `${repo}/pull/66/commits/${id.repeat(40)}`;
+    return `<li data-testid="commit-row-item" data-commit-link="${href}">
+      <h4><a href="${href}">${id}</a></h4>
+      <div class="container__abc"><div class="inner__abc"><div>author</div></div></div>
+      <a href="${href}">${id.repeat(7)}</a>
+    </li>`;
+  };
+  const rows = `<ul>${row("a")}<li style="height:150vh"></li>${row("b")}</ul>`;
+  await openFixture(
+    page,
+    "pull/66/commits",
+    `<react-app app-name="repo" data-ssr="true">${rows}</react-app>`,
+  );
+  await expect(page.locator(badge)).toHaveCount(0);
+  await hydrate(page.locator("react-app"), rows);
+  const stats = page.locator(`.inner__abc > ${badge}`);
+  await expect(stats).toHaveText(["+12−32 files"], promptly);
+  expect(queries.join(" ")).toContain("a".repeat(40));
+  expect(queries.join(" ")).not.toContain("b".repeat(40));
+  await page.getByRole("link", { name: "b", exact: true }).scrollIntoViewIfNeeded();
+  await expect(stats).toHaveCount(2, promptly);
+  expect(queries.join(" ")).not.toContain("refs/tags/");
+  await expect(page.locator(".better-github-commit-tag")).toHaveCount(0);
+  await setFeature(context, "feature-commit-diff-stats", false);
+  await expect(stats).toHaveCount(0, promptly);
+  await setFeature(context, "feature-commit-diff-stats", true);
+  await expect(stats).toHaveCount(1, promptly);
+});
+
 async function openPRList(page, context, headRefName = "fix/config") {
   let fileRequests = 0;
   const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));

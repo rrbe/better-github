@@ -8,13 +8,15 @@
  * document_start, and from content.ts on every SPA navigation.
  */
 
+import { isCommitsListPath } from "./page-detect";
+
 export type PageMarker = "pr-list" | "commits-list";
 
 export function detectPageMarker(path: string): PageMarker | null {
   // Mirror isPRListPage / isCommitsListPage in page-detect.ts so the CSS
   // reservation only kicks in where the corresponding feature actually runs.
   if (/^\/[^/]+\/[^/]+\/pulls\/?$/.test(path)) return "pr-list";
-  if (/^\/[^/]+\/[^/]+\/commits(\/|$)/.test(path)) return "commits-list";
+  if (isCommitsListPath(path)) return "commits-list";
   return null;
 }
 

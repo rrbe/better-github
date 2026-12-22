@@ -141,7 +141,7 @@
   },
   "featCommitDiffStatsName": { "message": "Commit 差異統計" },
   "featCommitDiffStatsDesc": {
-    "message": "在 Commits 清單頁顯示新增、刪除行數和檔案數（如 +223 −114 · 5 files）。需要權杖。"
+    "message": "在儲存庫和 PR 的提交清單中，顯示每次提交的新增行數、刪除行數和變更檔案數（如 +223 −114 · 5 個檔案）。需要權杖。"
   },
   "featActionFailureName": { "message": "Actions 失敗步驟" },
   "featActionFailureDesc": {

@@ -98,10 +98,16 @@ export function getPRNumber(): number | null {
   return match ? parseInt(match[1], 10) : null;
 }
 
+export function isRepoCommitsPath(path: string): boolean {
+  return /^\/[^/]+\/[^/]+\/commits(\/|$)/.test(path);
+}
+
+export function isCommitsListPath(path: string): boolean {
+  return isRepoCommitsPath(path) || /^\/[^/]+\/[^/]+\/pull\/\d+\/commits\/?$/.test(path);
+}
+
 export function isCommitsListPage(): boolean {
-  const info = getRepoInfo();
-  if (!info) return false;
-  return /^\/[^/]+\/[^/]+\/commits(\/|$)/.test(location.pathname);
+  return isCommitsListPath(location.pathname) && getRepoInfo() !== null;
 }
 
 export function getPRListParams(): {
