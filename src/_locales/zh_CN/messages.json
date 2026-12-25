@@ -143,6 +143,10 @@
   "featCommitDiffStatsDesc": {
     "message": "在仓库和 PR 的提交列表中，显示每次提交的新增行数、删除行数和变更文件数（如 +223 −114 · 5 个文件）。需要令牌。"
   },
+  "featActionsInProgressCountName": { "message": "Actions 进行中数量" },
+  "featActionsInProgressCountDesc": {
+    "message": "在 Actions 标签页旁显示当前正在运行的工作流数量。"
+  },
   "featActionFailureName": { "message": "Actions 失败步骤" },
   "featActionFailureDesc": {
     "message": "在 Actions 列表中显示首个失败步骤，点击直达对应日志。"
