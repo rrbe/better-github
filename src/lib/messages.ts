@@ -1,3 +1,5 @@
+export const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+
 export interface ActionFailure {
   jobId: number;
   job: string;
@@ -125,6 +127,8 @@ export interface ContributorInfo {
   hasToken: boolean;
 }
 
+export type ClassicDirectoryTotal = [anchors: string, additions: number, deletions: number];
+
 export type ServiceWorkerRequest =
   | { type: "FETCH_ACTION_FAILURE"; owner: string; repo: string; runId: string }
   | { type: "FETCH_PR_BRANCHES"; owner: string; repo: string; prNumbers: number[]; state: string; page: number }
@@ -135,6 +139,8 @@ export type ServiceWorkerRequest =
   | { type: "FETCH_PR_FILE_PREVIEW"; owner: string; repo: string; prNumber: number }
   | { type: "FETCH_PR_RELEASE"; owner: string; repo: string; prNumber: number; merge?: PRMerge }
   | { type: "FETCH_PR_FILE_DIFF_SUMMARIES"; view: string }
+  | { type: "GET_CLASSIC_DIRECTORY_TOTALS"; view: string }
+  | { type: "SAVE_CLASSIC_DIRECTORY_TOTALS"; view: string; totals: ClassicDirectoryTotal[] }
   | { type: "FETCH_COMMIT_DIFF_STATS"; owner: string; repo: string; shas: string[] }
   | { type: "APPROVE_PR"; owner: string; repo: string; prNumber: number; body?: string }
   | { type: "FETCH_REPO_TAGS"; owner: string; repo: string }

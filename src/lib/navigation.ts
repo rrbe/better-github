@@ -46,10 +46,7 @@ window.addEventListener("popstate", () => {
 
 window.navigation?.addEventListener("currententrychange", ({ from }) => {
   if (!isPRFilesChangedPage() || !from.url) return;
-  const previous = new URL(from.url);
-  if (previous.pathname !== location.pathname || previous.search !== location.search) {
-    scheduleHandlers();
-  }
+  if (new URL(from.url).pathname !== location.pathname) scheduleHandlers();
 });
 
 // Polling fallback — GitHub's SPA doesn't always fire Turbo events reliably.
