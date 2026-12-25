@@ -7,6 +7,7 @@ import type {
   PRReviewStatus,
   ReviewThreadDetail,
   PRDiffStats,
+  ClassicDirectoryTotal,
   CommitDiffStats,
   PRApproveResult,
   TagInfo,
@@ -197,6 +198,29 @@ export async function fetchPRFileDiffSummaries(view: string): Promise<PRFileDiff
   } catch (err) {
     console.error("[Better GitHub] Failed to fetch PR file diff summaries:", err);
     return null;
+  }
+}
+
+export async function getClassicDirectoryTotals(view: string): Promise<ClassicDirectoryTotal[]> {
+  try {
+    return await sendMessage<ClassicDirectoryTotal[]>({
+      type: "GET_CLASSIC_DIRECTORY_TOTALS",
+      view,
+    });
+  } catch (err) {
+    console.error("[Better GitHub] Failed to read classic directory totals:", err);
+    return [];
+  }
+}
+
+export async function saveClassicDirectoryTotals(
+  view: string,
+  totals: ClassicDirectoryTotal[],
+): Promise<void> {
+  try {
+    await sendMessage({ type: "SAVE_CLASSIC_DIRECTORY_TOTALS", view, totals });
+  } catch (err) {
+    console.error("[Better GitHub] Failed to save classic directory totals:", err);
   }
 }
 

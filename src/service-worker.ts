@@ -8,6 +8,7 @@ import type {
   PRReviewStatus,
   ReviewThreadDetail,
   PRDiffStats,
+  ClassicDirectoryTotal,
   CommitDiffStats,
   PRApproveResult,
   TagInfo,
@@ -18,9 +19,9 @@ import type {
   ReleaseAssetDownload,
   ContributorInfo,
 } from "./lib/messages";
+import { CACHE_TTL } from "./lib/messages";
 import { parsePRFileDiffSummaries, type PRFileDiffSummary } from "./lib/pr-file-diff-summaries";
 
-const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 const CACHE_MISS = Symbol("cache-miss");
 
 // In-memory map of in-flight fetches to coalesce concurrent requests for the same key
@@ -112,7 +113,7 @@ async function fetchActionFailure(owner: string, repo: string, runId: string): P
   });
 }
 
-async function fetchPRFileDiffSummaries(view: string): Promise<PRFileDiffSummary[]> {
+function prDiffPath(view: string): string {
   const url = new URL(view, "https://github.com");
   if (
     url.origin !== "https://github.com" ||
@@ -120,9 +121,13 @@ async function fetchPRFileDiffSummaries(view: string): Promise<PRFileDiffSummary
   ) {
     throw new Error("Invalid PR changes route");
   }
+  return url.pathname;
+}
 
-  return cachedFetch(`cache:pr-file-diff-summaries:${url.pathname}${url.search}`, async () => {
-    const response = await fetch(url, {
+async function fetchPRFileDiffSummaries(view: string): Promise<PRFileDiffSummary[]> {
+  const path = prDiffPath(view);
+  return cachedFetch(`cache:pr-file-diff-summaries:${path}`, async () => {
+    const response = await fetch(`https://github.com${path}`, {
       credentials: "include",
       headers: { Accept: "application/json" },
       redirect: "error",
@@ -1154,6 +1159,15 @@ async function handleMessage(
       };
     case "FETCH_PR_FILE_DIFF_SUMMARIES":
       return { ok: true, data: await fetchPRFileDiffSummaries(request.view) };
+    case "GET_CLASSIC_DIRECTORY_TOTALS": {
+      const totals = await getCached<ClassicDirectoryTotal[]>(
+        `cache:pr-classic-totals:${prDiffPath(request.view)}`,
+      );
+      return { ok: true, data: totals === CACHE_MISS ? [] : totals };
+    }
+    case "SAVE_CLASSIC_DIRECTORY_TOTALS":
+      await setCache(`cache:pr-classic-totals:${prDiffPath(request.view)}`, request.totals);
+      return { ok: true, data: null };
     case "FETCH_COMMIT_DIFF_STATS":
       return {
         ok: true,

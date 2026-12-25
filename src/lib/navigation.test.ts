@@ -112,6 +112,28 @@ describe("navigation", () => {
     expect(handler).toHaveBeenCalledTimes(1);
   });
 
+  it.each(["files", "changes"])("only reacts to path changes within PR /%s", async (tab) => {
+    const navigation = new EventTarget();
+    vi.stubGlobal("navigation", navigation);
+    const { onPageReady } = await loadNavigation();
+    const handler = vi.fn();
+    onPageReady(handler);
+    const path = `https://github.com/owner/repo/pull/42/${tab}`;
+    const visit = (url: string) => {
+      const from = { url: location.href };
+      setUrl(url);
+      navigation.dispatchEvent(Object.assign(new Event("currententrychange"), { from }));
+      vi.runOnlyPendingTimers();
+    };
+    visit(path);
+    expect(handler).toHaveBeenCalledTimes(1);
+    visit(path + "?future=1#diff-a");
+    visit(path + "?other=2");
+    expect(handler).toHaveBeenCalledTimes(1);
+    visit(path + "/abc?other=2");
+    expect(handler).toHaveBeenCalledTimes(2);
+  });
+
   it("handles late React rows in one frame without waiting for the poll or reacting to badges", async () => {
     const { onPageReady, startNavigation } = await loadNavigation();
     const handler = vi.fn();

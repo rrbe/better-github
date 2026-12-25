@@ -157,6 +157,55 @@ describe("service worker", () => {
     expect(fetchMock.mock.calls.filter(([url]) => String(url).includes("/users/"))).toHaveLength(1);
   });
 
+  it("shares a single request across PR UI parameters and keeps commit ranges separate", async () => {
+    const {
+      messageListeners: [listener],
+    } = await loadWorker();
+    const path = "/owner/repo/pull/42/changes";
+    const get = (view: string) =>
+      sendMessage(listener, { type: "FETCH_PR_FILE_DIFF_SUMMARIES", view });
+    const diffSummaries = [{ path: "src/a.ts", linesAdded: 9, linesDeleted: 1 }];
+    vi.mocked(fetch).mockImplementation(async () =>
+      jsonResponse({ payload: { pullRequestsChangesRoute: { diffSummaries } } }),
+    );
+    const results = await Promise.all([
+      get(path + "?panel=activity"),
+      get(path + "?future=1#file"),
+    ]);
+    for (const result of results) expect(result).toEqual({ ok: true, data: diffSummaries });
+    await get(path);
+    await get(path + "/abc?layout=split");
+    expect(vi.mocked(fetch).mock.calls.map(([url]) => String(url))).toEqual([
+      "https://github.com" + path,
+      "https://github.com" + path + "/abc",
+    ]);
+    expect(await get("https://example.com" + path)).toMatchObject({ ok: false });
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("restores classic totals for one diff path until the session cache expires", async () => {
+    const {
+      messageListeners: [listener],
+    } = await loadWorker();
+    const now = vi.spyOn(Date, "now").mockReturnValue(1000);
+    const path = "/owner/repo/pull/42/files";
+    const get = (view: string) =>
+      sendMessage(listener, { type: "GET_CLASSIC_DIRECTORY_TOTALS", view });
+    await sendMessage(listener, {
+      type: "SAVE_CLASSIC_DIRECTORY_TOTALS",
+      view: path + "?old=1",
+      totals: [["#diff-a #diff-b", 12, 5]],
+    });
+    expect(await get(path + "?future=1#diff-a")).toEqual({
+      ok: true,
+      data: [["#diff-a #diff-b", 12, 5]],
+    });
+    expect(await get(path + "/abc")).toEqual({ ok: true, data: [] });
+    now.mockReturnValue(1000 + 5 * 60 * 1000 + 1);
+    expect(await get(path)).toEqual({ ok: true, data: [] });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it("coalesces concurrent requests and caches successful PR branch responses", async () => {
     const state = await loadWorker();
     const fetchDeferred = deferred<Response>();

@@ -225,18 +225,25 @@ test("shows directory totals after switching from a PR conversation to Files cha
     </react-app></main>`,
   );
   await expect(page.locator(releases)).toBeVisible();
-  const switchView = (view) =>
+  const switchView = (view, html = tree) =>
     page.evaluate(
-      ({ view, tree }) => {
+      ({ view, html }) => {
         history.pushState(null, "", view);
-        document.querySelector("#pr-view").innerHTML = tree;
+        document.querySelector("#pr-view").innerHTML = html;
       },
-      { view, tree },
+      { view, html },
     );
 
   const folderTotal = page.locator(".better-github-file-tree-diff-stats");
+  await switchView(`${changes}?panel=mergeStatus&layout=split`);
+  await expect(folderTotal).toHaveText("+9−1", promptly);
+  await switchView(`${changes}?newOption=1#diff-a`);
+  await expect(folderTotal).toHaveText("+9−1", promptly);
+  await switchView(conversation, "Conversation");
+  await expect(folderTotal).toHaveCount(0, promptly);
   await switchView(changes);
   await expect(folderTotal).toHaveText("+9−1", promptly);
+  expect(requests).toBe(1);
   await switchView(range);
   await expect(folderTotal).toHaveText("+3−1", promptly);
   await page.evaluate((tree) => {
@@ -248,6 +255,37 @@ test("shows directory totals after switching from a PR conversation to Files cha
   await folderTotal.evaluate((element) => element.remove());
   await expect(folderTotal).toHaveText("+9−1", promptly);
   expect(requests).toBe(2);
+});
+
+test("restores classic directory totals across documents until all file headers load", async ({
+  page,
+  context,
+}) => {
+  const tree = `<file-tree><ul><li aria-level="1" data-tree-entry-type="directory">
+    <button class="ActionList-content">src</button>
+    <ul><li data-tree-entry-type="file"><a href="#diff-a">a.ts</a></li>
+    <li data-tree-entry-type="file"><a href="#diff-b">b.ts</a></li></ul>
+  </li></ul></file-tree>`;
+  const header = (id, n) => `<div class="js-file-header" data-anchor="diff-${id}">
+    <div class="file-info"><span class="sr-only">${n} additions &amp; 1 deletion</span></div></div>`;
+  const total = page.locator("file-tree .better-github-file-tree-diff-stats");
+  await openFixture(
+    page,
+    "pull/42/files",
+    `<main>${tree}${header("a", 3)}${header("b", 5)}</main>`,
+  );
+  await expect(total).toHaveText("+8−2");
+  await openFixture(page, "pull/42/commits", "<main>Commits</main>");
+  await openFixture(page, "pull/42/files?layout=split", `<main>${tree}${header("a", 7)}</main>`);
+  await expect(total).toHaveText("+8−2", promptly);
+  await page
+    .locator("main")
+    .evaluate((main, html) => main.insertAdjacentHTML("beforeend", html), header("b", 6));
+  await expect(total).toHaveText("+13−2", promptly);
+  await setFeature(context, "feature-pr-file-tree-diff-stats", false);
+  await expect(total).toHaveCount(0, promptly);
+  await setFeature(context, "feature-pr-file-tree-diff-stats", true);
+  await expect(total).toHaveText("+13−2", promptly);
 });
 
 test("shows diff stats after hydration and after in-page commit pagination", async ({
