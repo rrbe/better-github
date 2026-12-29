@@ -10,16 +10,18 @@ export function collectCommitRows(owner: string, repo: string): Map<string, Elem
   const app = document.querySelector('react-app[app-name="repo"]');
   if (app && !isReactReady(app)) return result;
   const pr = getPRNumber();
-  const path = pr ? `pull/${pr}/commits` : "commit";
+  const path = pr ? `pull/${pr}` : "commit";
   const prefix = `/${owner}/${repo}/${path}/`.toLowerCase();
+  const shaPattern = pr ? /^(?:commits|changes)\/([0-9a-f]{40})$/ : /^([0-9a-f]{40})$/;
   const links = document.querySelectorAll<HTMLAnchorElement>(
-    pr ? 'li[data-testid="commit-row-item"] a[href*="/commits/"]' : "a[href*='/commit/']",
+    pr ? 'li[data-testid="commit-row-item"] a[href*="/pull/"]' : "a[href*='/commit/']",
   );
   for (const link of links) {
     const pathname = link.pathname.toLowerCase();
     if (link.origin !== location.origin || !pathname.startsWith(prefix)) continue;
-    const sha = pathname.slice(prefix.length);
-    if (!/^[0-9a-f]{40}$/.test(sha) || result.has(sha)) continue;
+    const suffix = pathname.slice(prefix.length);
+    const sha = shaPattern.exec(suffix)?.[1];
+    if (!sha || result.has(sha)) continue;
     const container = link.closest(COMMIT_ROW_SELECTOR) || link.parentElement;
     if (!container) continue;
     result.set(sha, container);

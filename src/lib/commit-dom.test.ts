@@ -11,17 +11,17 @@ describe("collectCommitRows", () => {
     document.body.innerHTML = "";
   });
 
-  it("collects only commit rows from the current pull request", () => {
+  it.each(["commits", "changes"])("collects %s links only in the current PR commit rows", (path) => {
     setUrl("https://github.com/owner/repo/pull/42/commits");
     document.body.innerHTML = `
-      <a href="/owner/repo/pull/42/commits/${SHA_B}">outside the list</a>
+      <a href="/owner/repo/pull/42/${path}/${SHA_B}">outside the list</a>
       <li data-testid="commit-row-item" id="current">
-        <h4><a href="/owner/repo/pull/42/commits/${SHA_A}">title</a></h4>
-        <a href="/owner/repo/pull/42/commits/${SHA_A}">short SHA</a>
+        <h4><a href="/owner/repo/pull/42/${path}/${SHA_A}">title</a></h4>
+        <a href="/owner/repo/pull/42/${path}/${SHA_A}">short SHA</a>
       </li>
       <li data-testid="commit-row-item">
-        <a href="/owner/repo/pull/43/commits/${SHA_B}">another PR</a>
-        <a href="/owner/other/pull/42/commits/${SHA_B}">another repo</a>
+        <a href="/owner/repo/pull/43/${path}/${SHA_B}">another PR</a>
+        <a href="/owner/other/pull/42/${path}/${SHA_B}">another repo</a>
         <a href="/owner/repo/commit/${SHA_B}">referenced commit</a>
       </li>
     `;
